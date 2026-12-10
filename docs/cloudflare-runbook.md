@@ -363,3 +363,5 @@ Service still requires integration and separate authenticated sender setup;
 verify actual mailbox receipt, failure handling, resend and replay limits in
 staging before routing production. Never use shared fixture login credentials
 as staff bootstrap credentials.
+
+For a full frontend/CMS move, see the [Option B compatibility and staging gates](cloudflare-option-b.md).
