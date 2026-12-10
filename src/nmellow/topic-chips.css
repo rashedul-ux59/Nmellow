@@ -1,0 +1,111 @@
+/*
+ * Topic label standard: the original feed-post chip is the reference.
+ * Keep larger navigation cards, listbox rows, hashtags and non-topic tags out.
+ */
+:root {
+  --nm-topic-background: var(--surface-muted);
+  --nm-topic-foreground: var(--body);
+  --nm-topic-selected-background: var(--mint);
+  --nm-topic-selected-foreground: var(--teal);
+  --nm-topic-radius: var(--topic-radius);
+  --nm-topic-font-size: var(--type-meta-size);
+  --nm-topic-line-height: var(--type-meta-line);
+  --nm-topic-padding-block: 4px;
+  --nm-topic-padding-inline: 8px;
+}
+
+:where(body:has(> #root)) :is(
+  .nm-topic-chip,
+  .post-topic-labels > span, .topic-chip-label,
+  .create-topic-chips > button, .create-suggested-topics button,
+  .suggested-topic-list button,
+  .preference-management-group:has(> .preference-topic-add) .preference-chip-list > button,
+  .community-card-heading small, .topic-carousel > button > strong,
+  .nm-search-tags:has(> input[aria-label='Interests']) > span,
+  .nm-search-popup [role='listbox']:is(
+    [aria-label='Search topics suggestions'],
+    [aria-label='Search topics and subtopics suggestions'],
+    [aria-label='Search community topics suggestions'],
+    [aria-label='Interests suggestions']
+  ) button > span > strong
+) {
+  align-items: center;
+  background: var(--nm-topic-background);
+  border: 1px solid transparent;
+  border-radius: var(--nm-topic-radius);
+  box-shadow: none;
+  color: var(--nm-topic-foreground);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: var(--nm-topic-font-size);
+  font-weight: var(--font-weight-regular);
+  gap: calc(var(--space-4) / 2);
+  height: auto;
+  letter-spacing: normal;
+  line-height: var(--nm-topic-line-height);
+  max-width: 100%;
+  min-height: 0;
+  padding: var(--nm-topic-padding-block) var(--nm-topic-padding-inline);
+  text-transform: none;
+  vertical-align: middle;
+  width: fit-content;
+  --nm-button-hover-background: var(--nm-topic-background);
+  --nm-button-active-background: var(--nm-topic-selected-background);
+
+  &:is(.selected, [aria-pressed='true'], [aria-selected='true']) {
+    background: var(--nm-topic-selected-background);
+    color: var(--nm-topic-selected-foreground);
+  }
+  &:is(button):where(:not(:disabled):not([aria-disabled='true'])):hover {
+    background: var(--nm-topic-selected-background);
+    border-color: transparent;
+    color: var(--nm-topic-selected-foreground);
+  }
+}
+
+/* Selected interest tags and search candidates use the same teal state without
+   adding a surface to the entire search option row. */
+:where(body:has(> #root)) .nm-search-tags:has(> input[aria-label='Interests']) > span,
+:where(body:has(> #root)) .nm-search-popup [role='listbox']:is(
+  [aria-label='Search topics suggestions'],
+  [aria-label='Search topics and subtopics suggestions'],
+  [aria-label='Search community topics suggestions'],
+  [aria-label='Interests suggestions']
+) button[aria-selected='true'] > span > strong {
+  background: var(--nm-topic-selected-background);
+  color: var(--nm-topic-selected-foreground);
+}
+
+:where(body:has(> #root)) .nm-search-tags:has(> input[aria-label='Interests']) > span > button {
+  height: calc(1em * var(--nm-topic-line-height));
+  width: calc(1em * var(--nm-topic-line-height));
+}
+
+/* A topic-search result is still a list row. Highlight its compact label,
+   never turn the entire option into a soft selection button. */
+:where(body:has(> #root)) .nm-search-popup [role='listbox']:is(
+  [aria-label='Search topics suggestions'],
+  [aria-label='Search topics and subtopics suggestions'],
+  [aria-label='Search community topics suggestions'],
+  [aria-label='Interests suggestions']
+) > button:is([role='option']) {
+  --nm-button-hover-background: transparent;
+  --nm-button-active-background: transparent;
+  background: transparent;
+
+  &:is(:hover, :active, [aria-selected='true']) { background: transparent; }
+}
+
+:where(body:has(> #root)) .nm-search-popup [role='listbox'] > button[role='option'][data-topic-option='true'] {
+  --nm-button-hover-background: transparent;
+  --nm-button-active-background: transparent;
+  background: transparent;
+
+  &:is(:hover, :active, [aria-selected='true']) {
+    background: transparent;
+    & .nm-topic-chip {
+      background: var(--nm-topic-selected-background);
+      color: var(--nm-topic-selected-foreground);
+    }
+  }
+}

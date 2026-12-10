@@ -1,0 +1,288 @@
+status: exited
+stdout file: /tmp/figaro-fa057058f2d9c9b5/runtime/tool-output/3557/bash/0/stdout (62305 bytes)
+stderr file: /tmp/figaro-fa057058f2d9c9b5/runtime/tool-output/3557/bash/0/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+{
+  "id": "b0b04574-e75e-4417-ae48-458c9969f786",
+  "sizeBytes": 14779,
+  "path": "/tmp/nmellow-target-header.png"
+}
+
+--- package ---
+{
+  "name": "figma-make-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_OPTIONS=--no-deprecation next dev --port ${PORT:-3000} --hostname 0.0.0.0",
+    "build": "NODE_ENV=production NODE_OPTIONS=--no-deprecation payload build",
+    "start": "NODE_OPTIONS=--no-deprecation next start",
+    "format": "oxfmt",
+    "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
+    "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
+    "payload": "NODE_OPTIONS=--no-deprecation payload"
+  },
+  "dependencies": {
+    "@payloadcms/figma": "1.0.0-beta.1",
+    "@payloadcms/next": "4.0.0-beta.3",
+    "@payloadcms/plugin-cloud-storage": "4.0.0-beta.3",
+    "@payloadcms/plugin-mcp": "4.0.0-beta.3",
+    "@payloadcms/richtext-lexical": "4.0.0-beta.3",
+    "@payloadcms/translations": "4.0.0-beta.3",
+    "@payloadcms/ui": "4.0.0-beta.3",
+    "graphql": "^16.8.1",
+    "html-react-parser": "^5.2.10",
+    "monaco-editor": "0.55.1",
+    "next": "16.4.3",
+    "payload": "4.0.0-beta.3",
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "sharp": "^0.35.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "oxfmt": "^0.2.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20.9.0",
+    "pnpm": "^9 || ^10"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild",
+      "unrs-resolver"
+    ]
+  }
+}
+
+--- header candidates ---
+src/nmellow/search.css:1:/* Shared header-search visuals. Scope adapters only control placement and size. */
+src/nmellow/search.css:33:  .page-title > .nm-search, .page-title > .community-header-actions { flex: 1 1 100%; max-width: none; width: 100%; }
+src/nmellow/search.css:34:  .community-header-actions { flex-wrap: wrap; }
+src/nmellow/search.css:35:  .community-header-actions > .nm-search { flex: 1 1 100%; max-width: none; width: 100%; }
+src/nmellow/search.css:36:  .community-topic-section > header { flex-wrap: wrap; }
+src/nmellow/search.css:37:  .community-section-header-actions { flex: 1 1 100%; flex-wrap: wrap; }
+src/nmellow/search.css:38:  .community-section-header-actions > .nm-search { flex: 1 1 100%; max-width: none; width: 100%; }
+src/nmellow/notificationModel.ts:12:// The existing Notifications page's records, shared rather than duplicated.
+src/nmellow/notificationModel.ts:13:export const initialNotifications: NotificationItem[] = [
+src/nmellow/notificationModel.ts:17:  { id: 'designers-discussion', initials: 'PD', sender: 'Product Designers', description: 'has a new discussion you may value.', time: '5h', tone: 'navy', category: 'Communities', unread: false },
+src/nmellow/notificationModel.ts:20:export function markNotificationsRead(items: NotificationItem[], id?: string) {
+src/nmellow/notificationModel.ts:24:export function filterNotifications(items: NotificationItem[], filter: string) {
+src/nmellow/auth.css:137:.auth-welcome > header, .auth-welcome > footer { align-items: center; display: flex; justify-content: space-between; margin: 0 auto; max-width: 1240px; padding: var(--space-12); width: 100%; }
+src/nmellow/auth.css:138:.auth-welcome > header img { width: 122px; }
+src/nmellow/auth.css:139:.auth-welcome > header nav { display: flex; gap: var(--space-12); }
+src/nmellow/auth.css:140:.auth-welcome > header button { background: none; border: 0; color: var(--auth-ink); cursor: pointer; font-size: var(--nm-text-xs); }
+src/nmellow/auth.css:179:.onboarding-panel > header { margin-bottom: var(--space-12); text-align: center; }
+src/nmellow/auth.css:180:.onboarding-panel > header > span { color: var(--auth-accent); font-size: var(--nm-text-xs); font-weight: 700; letter-spacing: .14em; }
+src/nmellow/auth.css:181:.onboarding-panel > header h1 { font: 600 var(--nm-heading-sm)/var(--nm-heading-sm-line) var(--font-display); letter-spacing: -.03em; margin: var(--space-4) 0 var(--space-3); }
+src/nmellow/auth.css:182:.onboarding-panel > header p { color: var(--auth-muted); font-size: var(--nm-text-xs); margin: auto; max-width: 550px; }
+src/nmellow/auth.css:518:  .auth-welcome > header { padding: var(--space-8); }
+src/nmellow/auth.css:519:  .auth-welcome > header nav { display: none; }
+src/nmellow/auth.css:540:  .onboarding-panel > header h1 { font-size: var(--nm-heading-xs); }
+src/nmellow/auth.css:611:.auth-welcome > header button,
+src/nmellow/auth.css:629:.onboarding-panel > header p,
+src/nmellow/App.tsx:39:import { filterNotifications, initialNotifications, markNotificationsRead, type NotificationActions, type NotificationItem } from './notificationModel'
+src/nmellow/App.tsx:73:const headerNav: { label: string; displayLabel?: string; icon: IconName }[] = [
+src/nmellow/App.tsx:77:  { label: 'Communities', icon: 'communities' },
+src/nmellow/App.tsx:78:  { label: 'Messages', icon: 'message' },
+src/nmellow/App.tsx:81:function HeaderNavGlyph({ item, selected }: { item: (typeof headerNav)[number]; selected: boolean }) {
+src/nmellow/App.tsx:85:type HeaderMenuAction = 'create' | 'events' | 'pages' | 'ads' | 'memories' | 'saved' | 'activity' | 'analytics' | 'games' | 'orders'
+src/nmellow/App.tsx:87:const headerMenuSections: { title: string; items: { label: string; action: HeaderMenuAction; icon: IconName }[] }[] = [
+src/nmellow/App.tsx:106:function HeaderButton({ className = '', ...props }: ComponentPropsWithRef<'button'>) {
+src/nmellow/App.tsx:107:  return <button className={`header-button ${className}`.trim()} {...props} />
+src/nmellow/App.tsx:110:function Header({ active, onSelect, onSignOut, onCreate, onFeedControls, profile, profiles, onSwitchProfile, searchOptions, onSearch, guest = false, notifications, followedBack, onFollowBack, onRead, onOpenNotification }: NotificationActions & { guest?: boolean; searchOptions: SearchOption[]; onSearch: (query: string) => void; active: string; onSelect: (item: string) => void; onSignOut: () => void; onCreate: () => void; onFeedControls: () => void; profile: UserProfile; profiles: UserProfile[]; onSwitchProfile: (id: string) => void }) {
+src/nmellow/App.tsx:126:  const closeNotifications = () => notificationRef.current?.hidePopover()
+src/nmellow/App.tsx:179:  const useAppMenuAction = (action: HeaderMenuAction, label: string) => {
+src/nmellow/App.tsx:210:  return <header className="topbar">
+src/nmellow/App.tsx:213:        <span className="header-brand" aria-label="nmellow">
+src/nmellow/App.tsx:214:          <AssetImage className="header-brand-icon light-logo" src={nmellowIconDark} alt="" />
+src/nmellow/App.tsx:215:          <AssetImage className="header-brand-icon dark-logo" src={nmellowIconLight} alt="" />
+src/nmellow/App.tsx:219:      <nav className="header-nav" aria-label="Primary">
+src/nmellow/App.tsx:220:        {headerNav.map(item => <HeaderButton key={item.label} className={active === item.label ? 'active' : ''} onClick={() => onSelect(item.label)}><HeaderNavGlyph item={item} selected={active === item.label} /><span>{item.displayLabel ?? item.label}</span>{item.label === 'Messages' && <i />}</HeaderButton>)}
+src/nmellow/App.tsx:223:        <HeaderButton ref={notificationButtonRef} className={`header-icon-button notification-button${notificationOpen ? ' active' : ''}`} aria-label="Notifications" aria-describedby="notification-unread-count" aria-haspopup="dialog" aria-expanded={notificationOpen} aria-controls="notification-dropdown" onClick={() => {
+src/nmellow/App.tsx:224:          if (guest) { onSelect('Notifications'); return }
+src/nmellow/App.tsx:227:        }}><Icon name="bell" size={23} />{unreadCount > 0 && !guest && <i className="notification-unread-dot" aria-hidden="true" />}<span className="sr-only" id="notification-unread-count" aria-live="polite">{guest ? '' : `${unreadCount} unread notifications`}</span></HeaderButton>
+src/nmellow/App.tsx:228:        {!guest && <div id="notification-dropdown" ref={notificationRef} popover="auto" role="dialog" aria-label="Notifications" className="notification-dropdown flex-col overflow-hidden border border-nm-line bg-nm-surface p-0 text-nm-body" onToggle={event => setNotificationOpen(event.currentTarget.matches(':popover-open'))} onKeyDown={event => {
+src/nmellow/App.tsx:229:          if (event.key === 'Escape') { closeNotifications(); notificationButtonRef.current?.focus() }
+src/nmellow/App.tsx:231:          <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-4"><h2 className="font-nm-display text-lg font-semibold text-nm-ink">Notifications</h2><button className="rounded-nm-sm px-2 py-1 text-xs font-medium text-nm-teal" type="button" disabled={!unreadCount} onClick={() => onRead()}>Mark all as read</button></header>
+src/nmellow/App.tsx:234:            {filterNotifications(notifications, notificationFilter).slice(0, 7).map(item => <div key={item.id} className={`notification-dropdown-item rounded-nm-md${item.unread ? ' unread' : ''}`}>
+src/nmellow/App.tsx:235:              <button type="button" className="notification-dropdown-link flex w-full items-start gap-3 rounded-nm-md p-3 text-left" onClick={() => { closeNotifications(); onOpenNotification(item) }}>
+src/nmellow/App.tsx:236:                <Avatar entityType={item.category === 'Communities' ? 'community' : 'user'} initials={item.initials} tone={item.tone} />
+src/nmellow/App.tsx:242:            {!filterNotifications(notifications, notificationFilter).length && <p className="notification-dropdown-empty px-5 py-10 text-center text-sm text-nm-muted">{notificationFilter === 'Unread' ? 'You’re all caught up. No unread notifications.' : 'No notifications yet.'}</p>}
+src/nmellow/App.tsx:244:          <footer className="shrink-0 border-t border-nm-line p-3"><button className="flex w-full items-center justify-center gap-2 rounded-nm-md bg-nm-mint px-3 py-2.5 text-xs font-semibold text-nm-teal" type="button" onClick={() => { closeNotifications(); onSelect('Notifications') }}>See All Notifications<Icon name="chevron" size={14} /></button></footer>
+src/nmellow/App.tsx:246:        <div className="header-menu-wrap" ref={menuRef}>
+src/nmellow/App.tsx:247:          <HeaderButton ref={menuButtonRef} className={menuOpen ? 'header-icon-button menu-button active' : 'header-icon-button menu-button'} aria-label="Menu" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => { setProfileOpen(false); setAppMenuStatus(''); setMenuOpen(open => !open) }}><Icon name="menu" size={24} /></HeaderButton>
+src/nmellow/App.tsx:248:          {menuOpen && <div className="header-essential-menu popover" role="menu"><header><div><span>APP MENU</span><strong>Explore nmellow</strong></div><small>Everything you need, one step away.</small></header>{headerMenuSections.map(section => <section key={section.title}><span className="header-menu-group-label">{section.title}</span><div className="header-menu-grid">{section.items.map(item => <HeaderButton role="menuitem" className={(item.action === 'pages' && active === 'Pages') || (item.action === 'saved' && active === 'Saved') || (item.action === 'analytics' && active.endsWith('Dashboard')) ? 'header-menu-card active' : 'header-menu-card'} onClick={() => useAppMenuAction(item.action, item.label)} key={item.action}><span><Icon name={item.icon} size={18} /></span><strong>{item.label}</strong></HeaderButton>)}</div></section>)}{appMenuStatus && <p className="header-menu-status" role="status">{appMenuStatus}</p>}</div>}
+src/nmellow/App.tsx:250:        {guest ? <HeaderButton onClick={() => onSelect('Sign In')}>Sign in</HeaderButton> : <div className="profile-menu-wrap" ref={profileMenuRef}>
+src/nmellow/App.tsx:251:          <HeaderButton ref={profileButtonRef} className="profile-button" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => { setMenuOpen(false); setProfileManagerOpen(false); setProfileMenuStatus(''); setProfileOpen(open => !open) }}><ProfileAvatar profile={profile} /><Icon name="chevron" size={14} /></HeaderButton>
+src/nmellow/App.tsx:252:          {profileOpen && <div className="profile-account-menu popover" role="menu">{profileManagerOpen ? <><header className="profile-manager-header"><button onClick={() => setProfileManagerOpen(false)} aria-label="Back to profile menu"><Icon name="arrowLeft" size={18} /></button><div><span>PROFILES</span><strong>Choose your identity</strong></div></header><div className="profile-manager-grid">{profiles.map(item => <button role="menuitemradio" aria-checked={item.id === profile.id} className={item.id === profile.id ? 'profile-manager-card selected' : 'profile-manager-card'} onClick={() => switchFromProfileMenu(item.id)} key={item.id}><ProfileAvatar profile={item} /><span><strong>{item.displayName}</strong><small>@{item.username}</small></span><b>{item.kind}</b>{item.id === profile.id && <Icon name="check" size={15} />}</button>)}</div><button className="profile-create-card" role="menuitem" onClick={() => { onSelect('Profile Settings'); closeProfileMenu() }}><span><Icon name="plus" size={19} /></span><div><strong>Create New Profile</strong><small>Add a Creator or Business identity</small></div></button></> : <><header className="profile-account-header"><button className="profile-account-link" role="menuitem" onClick={() => { onSelect('Profile'); closeProfileMenu() }}><strong>{profile.displayName}</strong><span>@{profile.username}</span></button><b>{profile.kind}</b></header><section><span className="profile-menu-label">Other profiles</span>{additionalProfiles.length ? <div className="profile-quick-grid">{additionalProfiles.map(item => <button role="menuitemradio" aria-checked="false" onClick={() => switchFromProfileMenu(item.id)} key={item.id}><ProfileAvatar profile={item} /><strong>{item.displayName}</strong><small>{item.kind}</small></button>)}</div> : <p className="profile-menu-empty">No additional profiles yet.</p>}<button className="profile-see-all" role="menuitem" onClick={() => setProfileManagerOpen(true)}><span><Icon name="people" size={17} /></span><div><strong>See All Profiles</strong><small>Switch identities or create a new profile</small></div><Icon name="chevron" size={15} /></button></section><section className="profile-settings-grid"><button role="menuitem" onClick={() => { onSelect('Settings'); closeProfileMenu() }}><span><Icon name="settings" size={19} /></span><strong>Settings</strong></button><button role="menuitem" onClick={() => { onFeedControls(); closeProfileMenu() }}><span><Icon name="sliders" size={19} /></span><strong>Feed Controls</strong></button><button role="menuitem" onClick={() => setProfileMenuStatus('Help & Support is not available in this preview.')}><span><Icon name="question" size={19} /></span><strong>Help & Support</strong></button><button role="menuitem" onClick={() => setProfileMenuStatus('Problem reporting requires the support service.')}><span><Icon name="flag" size={19} /></span><strong>Report a Problem</strong></button></section>{profileMenuStatus && <p className="profile-menu-status" role="status">{profileMenuStatus}</p>}<button className="profile-signout" role="menuitem" onClick={() => { closeProfileMenu(); onSignOut() }}><Icon name="arrowLeft" size={17} /><strong>Sign Out</strong></button></>}</div>}
+src/nmellow/App.tsx:256:  </header>
+src/nmellow/App.tsx:259:const myCommunities = [
+src/nmellow/App.tsx:268:  const suggestedCommunities = [
+src/nmellow/App.tsx:290:      <div className="sidebar-heading"><span>MY COMMUNITIES</span><button onClick={() => onSelect('Communities')}>See all</button></div>
+src/nmellow/App.tsx:291:      {myCommunities.map(community => <button onClick={() => onSelect('Communities')} key={community[1]}><span className={`community-avatar ${community[3]}`}><Avatar entityType="community" initials={community[0]} /></span><span>{community[1]}<small>{community[2]}</small></span></button>)}
+src/nmellow/App.tsx:295:        {suggestedCommunities.map(community => <div className="sidebar-suggestion" key={community[1]}>
+src/nmellow/App.tsx:297:          <button className="suggestion-details" onClick={() => onSelect('Communities')}><strong>{community[1]}</strong><small>{community[2]}</small></button>
+src/nmellow/App.tsx:412:  pushNotifications: true,
+src/nmellow/App.tsx:413:  inAppNotifications: true,
+src/nmellow/App.tsx:414:  emailNotifications: false,
+src/nmellow/App.tsx:420:  notifyMessages: true,
+src/nmellow/App.tsx:522:function FeedHeader({ onCustomize, sorting, onSortingChange }: { onCustomize: () => void; sorting: FeedSort; onSortingChange: (sorting: FeedSort) => void }) {
+src/nmellow/App.tsx:540:  return <div className="feed-header">
+src/nmellow/App.tsx:545:    <div className="feed-header-actions">
+src/nmellow/App.tsx:804:    <header className="post-header">
+src/nmellow/App.tsx:817:    </header>
+src/nmellow/App.tsx:860:    {recipientDetailsOpen && <div className="modal-backdrop recipient-details-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setRecipientDetailsOpen(false) }}><section ref={recipientDialogRef} className="profile-details-dialog recipient-details-dialog" role="dialog" aria-modal="true" aria-labelledby={`recipient-details-${data.id}`}><header><div><span>CAMPAIGN TRANSPARENCY</span><h2 id={`recipient-details-${data.id}`}>Recipient details</h2></div><button className="recipient-details-close" type="button" onClick={() => setRecipientDetailsOpen(false)} aria-label="Close recipient details"><Icon name="close" size={18} /></button></header><div className="recipient-details-content">
+src/nmellow/App.tsx:924:    topicLabels: ['Technology', 'Lifestyle', 'Productivity'], tags: ['DigitalWellbeing', 'Notifications'],
+src/nmellow/App.tsx:1080:        <header><div><h2>Feed Controls</h2></div><button onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button></header>
+src/nmellow/App.tsx:1107:type PeopleTab = 'Connected' | 'Followers' | 'Following' | 'People Want to Connect' | 'You Want to Connect' | 'People You May Know' | 'People With Similar Interests' | 'People in Your Communities'
+src/nmellow/App.tsx:1295:  return <header className="page-title">
+src/nmellow/App.tsx:1298:  </header>
+src/nmellow/App.tsx:1330:    <header><div><h2>{title}</h2><p>{description}</p></div></header>
+src/nmellow/App.tsx:1336:  const peopleTabs: PeopleTab[] = ['Connected', 'Followers', 'Following', 'People Want to Connect', 'You Want to Connect', 'People You May Know', 'People With Similar Interests', 'People in Your Communities']
+src/nmellow/App.tsx:1356:  const communityNames = myCommunities.map(community => community[1])
+src/nmellow/App.tsx:1383:    Connected: { description: 'People you share an accepted connection with.', people: connectedPeople, empty: 'Your accepted connections will appear here.', context: () => 'Connected', actions: () => <button onClick={() => onSelect('Messages')}>Message</button> },
+src/nmellow/App.tsx:1390:    'People in Your Communities': { description: 'People participating in communities you’ve joined.', people: communityPeople, empty: 'People from your communities will appear here.', context: person => person.communities.filter(community => communityNames.includes(community)).join(' · '), actions: relationshipActions },
+src/nmellow/App.tsx:1475:    <PageTitle title="Explore beyond what you know." description="Discover ideas, topics, people, and perspectives from across your world." action={<SearchBox className="discover-header-search" value={query} onChange={setQuery} label="Search Discover" placeholder="Search anything — topics, people, posts, ideas, or more" prefiltered options={[
+src/nmellow/App.tsx:1533:type CommunityTab = 'Discover' | 'Joined' | 'My Communities'
+src/nmellow/App.tsx:1534:type CommunitySection = 'Suggested for You' | 'Trending Communities' | 'Browse by Topic' | 'All Communities'
+src/nmellow/App.tsx:1583:function CommunitiesPage({ initialQuery = '', remoteCommunities, onCreate, onOpen, onMembership, busy }: { initialQuery?: string } & CommunityDirectoryProps) {
+src/nmellow/App.tsx:1585:    ...remoteCommunities.map(community => ({
+src/nmellow/App.tsx:1606:  const managed: Record<string, 'Owner' | 'Manager'> = { 'design-systems': 'Owner', 'creator-studio': 'Manager', 'creative-code': 'Manager', ...Object.fromEntries(remoteCommunities.filter(community => community.role === 'owner' || community.role === 'moderator').map(community => [community.id, community.role === 'owner' ? 'Owner' : 'Manager'])) }
+src/nmellow/App.tsx:1607:  const topics = [...new Set(['Technology', 'Design', 'Education', 'Science', 'Business', 'Photography', 'Books', 'Gaming', 'Health', 'Creative Work', ...remoteCommunities.map(community => community.category)])]
+src/nmellow/App.tsx:1611:  const filteredAll = communityDirectory.filter(community => matches(community, sectionView === 'All Communities' ? topicQuery : query))
+src/nmellow/App.tsx:1642:    const sectionCommunities = sectionView === 'Suggested for You'
+src/nmellow/App.tsx:1644:      : sectionView === 'Trending Communities'
+src/nmellow/App.tsx:1649:    const searchable = sectionView === 'Browse by Topic' || sectionView === 'All Communities'
+src/nmellow/App.tsx:1651:      <button className="community-back" onClick={() => { setSectionView(null); setTopicQuery('') }}><Icon name="arrowLeft" size={17} /> Back to Communities</button>
+src/nmellow/App.tsx:1652:      <PageTitle title={sectionView} description={sectionView === 'Suggested for You' ? 'Communities selected around your interests and recent activity.' : sectionView === 'Trending Communities' ? 'Spaces with meaningful conversation and growing participation.' : sectionView === 'Browse by Topic' ? 'Find a community through the subjects you care about.' : 'Explore every active community in the nmellow directory.'} action={<button className="community-create-button" onClick={onCreate} disabled={busy} aria-label="Create Community" title="Create Community"><Icon name="plus" size={19} /><span>Create Community</span></button>} />
+src/nmellow/App.tsx:1655:      {renderCards(sectionView === 'All Communities' ? sectionCommunities.slice(0, visibleCount) : sectionCommunities)}
+src/nmellow/App.tsx:1656:      {sectionView === 'All Communities' && visibleCount < sectionCommunities.length && <button className="community-see-more" onClick={() => setVisibleCount(count => count + 8)}>See More</button>}
+src/nmellow/App.tsx:1662:  const joinedCommunities = byIds([...joined, ...remoteCommunities.filter(community => community.membership === 'active' || community.membership === 'invited').map(community => community.id)]).filter(community => matches(community, query))
+src/nmellow/App.tsx:1663:  const pendingCommunities = byIds([...pending, ...remoteCommunities.filter(community => community.membership === 'pending').map(community => community.id)]).filter(community => matches(community, query))
+src/nmellow/App.tsx:1664:  const managedCommunities = byIds(Object.keys(managed)).filter(community => matches(community, query))
+src/nmellow/App.tsx:1666:    <PageTitle title="Belong around shared ideas." description="Focused spaces for thoughtful conversation, shared practice, and useful exchange." action={<div className="community-header-actions"><SearchBox className="community-search" value={query} onChange={setQuery} label="Search communities" options={(tab === 'Joined' ? [...(joinedFilter !== 'Pending' ? joinedCommunities : []), ...(joinedFilter !== 'Joined' ? pendingCommunities : [])] : tab === 'My Communities' ? managedCommunities : communityDirectory).map(community => ({ id: community.id, label: community.name, description: community.topic, keywords: community.description, onSelect: () => revealSearchResult(`[data-community-id="${community.id}"]`) }))} />{tab === 'Joined' && <div className="community-filter-wrap"><button className={filterOpen ? 'community-filter active' : 'community-filter'} onClick={() => setFilterOpen(open => !open)} aria-label="Filter joined communities" aria-expanded={filterOpen}><Icon name="sliders" size={18} /></button>{filterOpen && <div className="community-filter-menu popover" role="menu">{(['All', 'Joined', 'Pending'] as const).map(option => <button className={joinedFilter === option ? 'selected' : ''} onClick={() => { setJoinedFilter(option); setFilterOpen(false) }} role="menuitemradio" aria-checked={joinedFilter === option} key={option}>{option}<span>{option === 'All' ? joinedCommunities.length + pendingCommunities.length : option === 'Joined' ? joinedCommunities.length : pendingCommunities.length}</span></button>)}</div>}</div>}<button className="community-create-button" onClick={onCreate} disabled={busy} aria-label="Create Community" title="Create Community"><Icon name="plus" size={19} /><span>Create Community</span></button></div>} />
+src/nmellow/App.tsx:1667:    <div className="page-tabs communities-tabs" role="tablist" aria-label="Community categories">{(['Discover', 'Joined', 'My Communities'] as CommunityTab[]).map(item => <button role="tab" aria-selected={tab === item} className={tab === item ? 'active' : ''} onClick={() => selectTab(item)} key={item}>{item}</button>)}</div>
+src/nmellow/App.tsx:1671:      <section className="community-section"><header><div><h2>Suggested for You</h2><p>Based on the ideas and people you spend time with.</p></div><button onClick={() => openSection('Suggested for You')}>See All <Icon name="chevron" size={14} /></button></header>{carousel('suggested', suggested)}</section>
+s
+
+[truncated: omitted lines 171-202 (11176 bytes, bytes 25565-36740)]
+
+scription="Shared with Messages & Connections." value={bool('activeStatus')} onChange={value => setPreference('activeStatus', value)} /><SettingToggle title="Read receipts" description="Shared with Messages & Connections." value={bool('readReceipts')} onChange={value => setPreference('readReceipts', value)} /><SettingToggle title="Activity visibility" description="Let connections see supported recent activity." value={bool('activityVisibility')} onChange={value => setPreference('activityVisibility', value)} /></SettingsGroup>
+src/nmellow/App.tsx:2539:  if (section === 'Notifications') return page('Choose channels, notification types, frequency, quiet hours, and pauses.', <>
+src/nmellow/App.tsx:2540:    <SettingsGroup title="Channels"><SettingToggle title="Push notifications" description="Use device push when a provider is connected." value={bool('pushNotifications')} onChange={value => setPreference('pushNotifications', value)} /><SettingToggle title="In-app notifications" description="Show notifications inside nmellow." value={bool('inAppNotifications')} onChange={value => setPreference('inAppNotifications', value)} /><SettingToggle title="Email notifications" description="Send eligible notifications by email." value={bool('emailNotifications')} onChange={value => setPreference('emailNotifications', value)} /></SettingsGroup>
+src/nmellow/App.tsx:2541:    <SettingsGroup title="What you receive"><div className="settings-toggle-grid">{[['notifyReactions','Likes & reactions'],['notifyComments','Comments & replies'],['notifyMentions','Mentions & tags'],['notifyConnections','Follows & connections'],['notifyShares','Shares'],['notifyMessages','Messages'],['notifyMessageRequests','Message requests'],['notifyRecommendations','Recommendations'],['notifySuggestedPeople','Suggested people'],['notifyTrending','Trending topics'],['notifySecurity','Security alerts'],['notifyAccount','Account status'],['notifyProduct','Product updates']].map(([key, label]) => <SettingToggle key={key} title={label} description={`Receive ${label.toLowerCase()} notifications.`} value={bool(key)} onChange={value => setPreference(key, value)} />)}</div></SettingsGroup>
+src/nmellow/App.tsx:2544:  if (section === 'Messages & Connections') return page('Control messaging access, requests, connection permissions, and shared presence.', <>
+src/nmellow/App.tsx:2567:    <SettingsGroup title="Apps & permissions"><div className="settings-empty-state"><Icon name="link" size={21} /><strong>No connected apps</strong><small>Connected services and revoke controls will appear here.</small></div><SettingToggle title="Contact permission" description="Shared with Messages & Connections." value={bool('contactSync')} onChange={value => setPreference('contactSync', value)} /><SettingToggle title="Location permission" description="Allow optional location-aware features on this device." value={bool('locationPermission')} onChange={value => setPreference('locationPermission', value)} /><SettingToggle title="Data-use personalization" description="Allow non-ad product personalization. Ad controls remain separate." value={bool('dataPersonalization')} onChange={value => setPreference('dataPersonalization', value)} /></SettingsGroup>
+src/nmellow/App.tsx:2572:    <SettingsGroup title="Reminders & limits"><SettingSelect title="Daily usage reminder" description="Choose an optional reminder threshold." value={text('dailyUsageLimit')} options={['Off', '30 minutes', '1 hour', '2 hours']} onChange={value => setPreference('dailyUsageLimit', value)} /><SettingToggle title="Break reminders" description="Show optional reminders during longer sessions." value={bool('breakReminders')} onChange={value => setPreference('breakReminders', value)} /><SettingToggle title="Feed-session reminders" description="Remind you when a feed session has continued for a while." value={bool('feedSessionReminders')} onChange={value => setPreference('feedSessionReminders', value)} /><SettingToggle title="Pause notifications" description="Shared with Notifications." value={bool('notificationsPaused')} onChange={value => setPreference('notificationsPaused', value)} /><div className="settings-form-grid compact"><label><span>Quiet hours start</span><input type="time" value={text('quietHoursStart')} onChange={event => setPreference('quietHoursStart', event.target.value)} /></label><label><span>Quiet hours end</span><input type="time" value={text('quietHoursEnd')} onChange={event => setPreference('quietHoursEnd', event.target.value)} /></label></div></SettingsGroup>
+src/nmellow/App.tsx:2673:      <section className="creator-analytics-card creator-growth-card"><header><div><span>AUDIENCE GROWTH</span><h2>Followers over time</h2></div><strong>{(profile.followerCount || 24860).toLocaleString()} total</strong></header><div className="creator-chart" aria-label={`Follower growth for the last ${range}`}>{analytics.series.map((value, index) => <i key={index} style={{ height: `${value}%` }} />)}</div><footer><span>Start of period</span><span>Today</span></footer></section>
+src/nmellow/App.tsx:2674:      <section className="creator-analytics-card"><header><div><span>AUDIENCE INSIGHTS</span><h2>Who is engaging</h2></div></header><div className="creator-demographics"><div><span>25–34</span><i><b style={{ width: '62%' }} /></i><strong>62%</strong></div><div><span>35–44</span><i><b style={{ width: '23%' }} /></i><strong>23%</strong></div><div><span>18–24</span><i><b style={{ width: '10%' }} /></i><strong>10%</strong></div><div><span>45+</span><i><b style={{ width: '5%' }} /></i><strong>5%</strong></div></div><div className="creator-audience-meta"><span><small>Top location</small><strong>United States · 41%</strong></span><span><small>Returning audience</small><strong>68%</strong></span></div></section>
+src/nmellow/App.tsx:2675:      <section className="creator-analytics-card"><header><div><span>CONTENT PERFORMANCE</span><h2>Performance by format</h2></div></header><div className="creator-format-list"><div><span><strong>Video</strong><small>Highest average reach</small></span><b>12.8k</b></div><div><span><strong>Photo</strong><small>Most saves per post</small></span><b>8.4k</b></div><div><span><strong>Text</strong><small>Most discussions per post</small></span><b>6.1k</b></div></div></section>
+src/nmellow/App.tsx:2676:      <section className="creator-analytics-card creator-top-posts"><header><div><span>TOP CONTENT</span><h2>Top-performing posts</h2></div></header>{posts.slice(0, 3).map((post, index) => <article key={post.id}><span>0{index + 1}</span><div><strong>{post.imageTitle || post.searchText?.split(' ').slice(0, 7).join(' ')}</strong><small>{compactMetric(post.views || 0)} views · {post.stats[0].toLocaleString()} reactions · {post.stats[2].toLocaleString()} saves</small></div><button onClick={() => onSelect('Profile')}>View</button></article>)}</section>
+src/nmellow/App.tsx:2679:    <section className="creator-management-card"><header><div><span>POST MANAGEMENT</span><h2>Manage content</h2><p>Review published work and continue drafts from one place.</p></div><button onClick={() => onSelect('Home')}><Icon name="plus" size={15} />Create post</button></header><div className="creator-management-tabs">{(['Published', 'Drafts'] as const).map(tab => <button className={managementTab === tab ? 'active' : ''} onClick={() => setManagementTab(tab)} key={tab}>{tab}</button>)}</div>{managementTab === 'Published' ? <div className="creator-post-management-list">{posts.slice(0, 4).map(post => <article className={hiddenPosts.includes(post.id) ? 'hidden' : ''} key={post.id}><div><strong>{post.imageTitle || post.searchText?.split(' ').slice(0, 8).join(' ')}</strong><small>{post.time} · {compactMetric(post.views || 0)} views · {post.stats[1]} discussions</small></div><span>{hiddenPosts.includes(post.id) ? 'Hidden' : 'Published'}</span><button onClick={() => setHiddenPosts(current => current.includes(post.id) ? current.filter(id => id !== post.id) : [...current, post.id])}>{hiddenPosts.includes(post.id) ? 'Restore' : 'Hide'}</button></article>)}</div> : <div className="creator-management-empty"><Icon name="file" size={21} /><strong>No drafts right now</strong><span>Draft posts will appear here when you save unfinished work.</span><button onClick={() => onSelect('Home')}>Create a post</button></div>}</section>
+src/nmellow/App.tsx:2698:    <div className="dashboard-grid"><section className="analytics-card"><header><div><span>LAST 30 DAYS</span><h2>Reach over time</h2></div><button onClick={exportMetrics}>Export</button></header><div className="chart"><i style={{height:'35%'}} /><i style={{height:'48%'}} /><i style={{height:'41%'}} /><i style={{height:'62%'}} /><i style={{height:'55%'}} /><i style={{height:'73%'}} /><i style={{height:'86%'}} /><i style={{height:'78%'}} /><i style={{height:'94%'}} /></div><div className="chart-legend"><span>May 1</span><span>May 30</span></div></section>
+src/nmellow/App.tsx:2699:      <section className="dashboard-list"><header><h2>Top-performing posts</h2><button disabled title="A detailed analytics route is not included">See all</button></header><article><span>01</span><div><strong>What calm technology looks like in practice</strong><small>8.2k reach · 684 interactions</small></div></article><article><span>02</span><div><strong>Designing for enough</strong><small>5.7k reach · 492 interactions</small></div></article><article><span>03</span><div><strong>Notes from a slower product process</strong><small>4.1k reach · 316 interactions</small></div></article></section></div>
+src/nmellow/App.tsx:2751:  return <nav className="mobile-nav">{headerNav.map(item => <button className={active === item.label ? 'active' : ''} key={item.label} onClick={() => onSelect(item.label)}><HeaderNavGlyph item={item} selected={active === item.label} /><span>{item.label}</span></button>)}</nav>
+src/nmellow/App.tsx:2754:function PlatformApp({ onSignOut, theme, onThemeChange, pagesEntry, initialPages, initialPage, initialSlug, communitiesEntry, initialCommunities, initialCommunity, initialCommunitySlug, guest = false, onSignIn }: PagesEntryProps & { guest?: boolean; onSignIn?: () => void; onSignOut: () => Promise<void>; theme: ThemePreference; onThemeChange: (theme: ThemePreference) => void }) {
+src/nmellow/App.tsx:2755:  const [active, setActiveView] = useState(pagesEntry ? 'Pages' : communitiesEntry ? 'Communities' : 'Home')
+src/nmellow/App.tsx:2756:  const [notifications, setNotifications] = useState(initialNotifications)
+src/nmellow/App.tsx:2758:  const readNotifications = (id?: string) => setNotifications(items => markNotificationsRead(items, id))
+src/nmellow/App.tsx:2760:  const [communitiesVisit, setCommunitiesVisit] = useState(0)
+src/nmellow/App.tsx:2771:    if (page === 'Communities' && (active !== 'Communities' || /^\/communities\/[^/]+$/.test(window.location.pathname))) {
+src/nmellow/App.tsx:2772:      setCommunitiesVisit(value => value + 1)
+src/nmellow/App.tsx:2776:    if (guest && page !== 'Pages' && page !== 'Communities') onSignIn?.()
+src/nmellow/App.tsx:2782:  // The original content views remain local state; header navigation shares '/'.
+src/nmellow/App.tsx:2930:    notifications, followedBack, onRead: readNotifications,
+src/nmellow/App.tsx:2936:      readNotifications(item.id)
+src/nmellow/App.tsx:2939:      if (item.category === 'Communities') {
+src/nmellow/App.tsx:2941:        navigate('Communities')
+src/nmellow/App.tsx:2952:    if (active === 'Communities') return <CommunityFeature key={`communities-${communitiesVisit}-${communitySearch}`} initialCommunities={initialCommunities} initialCommunity={communitiesVisit === 0 ? initialCommunity : undefined} initialSlug={communitiesVisit === 0 ? initialCommunitySlug : undefined} onSignIn={onSignIn} renderDirectory={props => <CommunitiesPage {...props} initialQuery={communitySearch} />} />
+src/nmellow/App.tsx:2953:    if (active === 'Messages') return <MessagesPage profile={selectedProfile} />
+src/nmellow/App.tsx:2955:    if (active === 'Notifications') return <NotificationsPage {...notificationActions} />
+src/nmellow/App.tsx:2979:    return <><LeftSidebar onSelect={setActive} profile={selectedProfile} /><main className="main-feed"><FeedHeader sorting={feedSorting} onSortingChange={setFeedSorting} onCustomize={() => setControlsOpen(true)} />{modestyShield && !isMediaScreeningConfigured && <div className="settings-service-note" role="status"><Icon name="info" size={16} /><span><strong>Modesty Shield: AI detection unavailable</strong><small>No image-detection API or video scene-processing backend is integrated. Your preferences are saved, but unscreened feed media cannot be automatically blurred.</small></span></div>}{visibleFeedPosts.map(post => <Post key={post.id} data={post} followed={followedPeople} onToggleFollow={toggleFollow} onBlockProfile={hidePerson} eagerMedia={post.id === aboveFoldMediaId} />)}{!visibleFeedPosts.length && <EmptyState icon="sliders" {...emptyState} />}{!!visibleFeedPosts.length && <section className="caught-up"><span><AssetImage src="/assets/f3625.png" alt="" /></span><h2>You’re all caught up.</h2><p>Explore something new or adjust your feed preferences.</p><div><button onClick={() => setActive('Explore')}>Explore topics</button><button onClick={() => setControlsOpen(true)}>Adjust feed</button></div></section>}</main><RightSidebar onOpenTrending={openTrendingTopics} onOpenPeople={openPeopleTab} followed={followedPeople} onToggleFollow={toggleFollow} connections={connections} followers={followers} requests={peopleRequests} pendingConnections={pendingConnections} hiddenPeople={hiddenPeople} onConnect={connectToPerson} onHide={hidePerson} onRespondRequest={respondToRequest} /></>
+src/nmellow/App.tsx:2994:      ['People in Your Communities', peopleDemoGroups.communities],
+src/nmellow/App.tsx:3002:    ...headerNav.map(item => ({ id: `page-${item.label}`, label: item.displayLabel || item.label, description: 'Page', onSelect: () => navigate(item.label) })),
+src/nmellow/App.tsx:3004:    ...demoCommunityDirectory.map(community => ({ id: `community-${community.id}`, label: community.name, description: `Community · ${community.topic}`, keywords: community.description, onSelect: () => { setCommunitySearch(community.name); navigate('Communities') } })),
+src/nmellow/App.tsx:3008:  return <ModestyShieldProvider enabled={modestyShield} preferences={normalizeModestyShieldPreferences(settingsPreferences)}><div className={active === 'Messages' ? 'app messages-active' : 'app'}>
+src/nmellow/App.tsx:3010:    <Header {...notificationActions} guest={guest} active={active} onSelect={navigate} onSignOut={() => setConfirmSignOut(true)} onCreate={() => guest ? onSignIn?.() : setCreateOpen(true)} onFeedControls={() => setControlsOpen(true)} profile={selectedProfile} profiles={profiles} onSwitchProfile={switchProfile} searchOptions={globalSearchOptions} onSearch={searchDiscover} />
+src/nmellow/navigation.ts:1:/** Main header destinations deliberately share one URL and switch local views.
+src/nmellow/navigation.ts:5:  Home: '/', Explore: '/', People: '/', Communities: '/', Messages: '/',
+src/nmellow/navigation.ts:26:  // Existing public Pages/detail links remain available, outside header views.
+src/nmellow/navigation.ts:31:/** Update an existing public detail link, or normalize a header selection to
+src/nmellow/SearchBox.tsx:37:// The header and scoped searches share the same accessible combobox and popup.
+src/nmellow/index.css:82:  --header-bg: #f5f7f5;
+src/nmellow/index.css:154:  --header-left-track: var(--layout-side-track);
+src/nmellow/index.css:155:  --header-right-track: var(--layout-side-track);
+src/nmellow/index.css:158:  --header-padding: 12px;
+src/nmellow/index.css:196:  --header-bg: #0f1417;
+src/nmellow/index.css:258:.auth-welcome > header img,
+src/nmellow/index.css:313:.header-button, .interaction-row button { transition: background-color 200ms ease-out, border-color 200ms ease-out, border-radius 200ms ease-out, color 200ms ease-out; }
+src/nmellow/index.css:314:.header-button:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); color: var(--interactive-hover-text); }
+src/nmellow/index.css:361:.app { --global-header-height: 72px; --global-header-top: var(--page-outer); min-height: 100dvh; padding: calc(var(--global-header-top) + var(--global-header-height) + var(--space-16)) var(--page-outer) var(--page-outer); }
+src/nmellow/index.css:363:.app::before { background: var(--header-bg); content: ''; height: calc(var(--global-header-top) + var(--global-header-height)); left: 0; pointer-events: none; position: fixed; right: 0; top: 0; z-index: 40; }
+src/nmellow/index.css:364:.topbar { background: var(--header-bg); border-bottom: var(--stroke-hairline) solid var(--line); border-radius: var(--radius-lg); height: var(--global-header-height); left: var(--page-outer); position: fixed; right: var(--page-outer); top: var(--global-header-top); z-index: 60; }
+src/nmellow/index.css:365:.topbar-inner { align-items: center; display: grid; gap: var(--major-gap); grid-template-columns: var(--header-left-track) minmax(0, var(--main-content)) var(--header-right-track); height: 100%; margin-inline: auto; max-width: var(--content-max); padding: 0 var(--content-gutter); width: 100%; }
+src/nmellow/index.css:368:.header-brand { border-radius: var(--radius-sm); display: block; flex: 0 0 40px; height: 40px; overflow: hidden; width: 40px; }
+src/nmellow/index.css:369:.header-brand-icon { display: block; height: 40px; object-fit: contain; width: 40px; }
+src/nmellow/index.css:370:.header-brand .dark-logo { display: none; }
+src/nmellow/index.css:371:html[data-theme='dark'] .header-brand .light-logo { display: none; }
+src/nmellow/index.css:372:html[data-theme='dark'] .header-brand .dark-logo { display: block; }
+src/nmellow/index.css:373:.header-nav { align-self: stretch; display: flex; gap: var(--space-2); justify-content: center; min-width: 0; padding: var(--space-2) 0 0; width: 100%; }
+src/nmellow/index.css:374:.header-nav button { align-items: center; background: none; border: 0; color: var(--body); cursor: pointer; display: flex; flex: 1 1 0; flex-direction: column; font-size: var(--nm-text-xs); gap: var(--space-3); justify-content: center; min-width: 0; padding: var(--space-4); position: relative; }
+src/nmellow/index.css:375:.header-nav button > .nm-icon { height: 20px; width: 20px; }
+src/nmellow/index.css:376:.header-nav button:hover:where(:not(:disabled):not([aria-disabled='true'])), .header-nav button.active { color: var(--interactive-hover-text); }
+src/nmellow/index.css:377:.header-nav button.active { background: var(--interactive-active-bg); border-bottom-left-radius: 0; border-bottom-right-radius: 0; color: var(--interactive-hover-text); }
+src/nmellow/index.css:378:.header-nav button.active::after { background: var(--teal-bright); border-radius: var(--radius-full); bottom: 0; content: ''; height: 2px; left: 0; position: absolute; right: 0; }
+src/nmellow/index.css:379:.header-nav button i { background: var(--notification); border: var(--stroke-default) solid var(--surface); border-radius: var(--radius-full); height: 8px; left: calc(50% + 8px); position: absolute; top: 14px; width: 8px; }
+src/nmellow/index.css:381:.header-icon-button { --interactive-radius: var(--radius-full); background: none; border: 0; border-radius: var(--interactive-radius); color: var(--body); cursor: pointer; display: grid; height: 40px; place-items: center; width: 40px; }
+src/nmellow/index.css:382:.header-icon-button > svg { height: 24px; width: 24px; }
+src/nmellow/index.css:384:.header-icon-button:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); color: var(--interactive-hover-text); }
+src/nmellow/index.css:385:.header-icon-button.active { background: var(--interactive-active-bg); color: var(--interactive-hover-text); }
+src/nmellow/index.css:386:.header-menu-wrap { position: relative; }
+src/nmellow/index.css:387:.header-essential-menu { background: var(--surface); border-radius: var(--radius-xl); display: grid; gap: var(--space-8); max-height: calc(100dvh - 120px); overflow-y: auto; padding: var(--space-8); right: 0; top: calc(100% + 12px); width: min(400px, calc(100vw - var(--page-outer) - var(--page-outer))); }
+src/nmellow/index.css:388:.header-essential-menu > header { align-items: flex-end; display: flex; gap: var(--space-10); justify-content: space-between; }
+src/nmellow/index.css:389:.header-essential-menu > header > div { display: flex; flex-direction: column; }
+src/nmellow/index.css:390:.header-essential-menu > header span { color: var(--teal); font-size: var(--nm-text-xs); font-weight: 700; letter-spacing: .14em; }
+src/nmellow/index.css:391:.header-essential-menu > header strong { font: 600 var(--nm-text-lg)/var(--nm-text-lg-line) var(--font-display); margin-top: var(--space-2); }
+src/nmellow/index.css:392:.header-essential-menu > header small { color: var(--muted); font-size: var(--nm-text-xs); line-height: var(--nm-text-xs-line); max-width: 150px; text-align: right; }
+src/nmellow/index.css:393:.header-essential-menu > section { min-width: 0; }
+src/nmellow/index.css:394:.header-menu-group-label { color: var(--muted); display: block; font-size: var(--nm-text-xs); font-weight: 700; letter-spacing: .12em; margin-bottom: var(--space-4); text-transform: uppercase; }
+src/nmellow/index.css:395:.header-menu-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+src/nmellow/index.css:396:.header-menu-card { align-items: center; background: var(--surface-muted); border: var(--stroke-hairline) solid var(--line); border-radius: var(--radius-md); color: var(--body); cursor: pointer; display: flex; flex-direction: column; gap: var(--space-4); justify-content: center; min-height: 74px; min-width: 0; padding: var(--space-5) var(--space-3); }
+src/nmellow/index.css:397:.header-menu-card > span { align-items: center; background: var(--surface); border-radius: var(--radius-sm); color: var(--muted); display: flex; height: 32px; justify-content: center; width: 32px; }
+src/nmellow/index.css:398:.header-menu-card strong { font-size: var(--nm-text-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+src/nmellow/index.css:399:.header-menu-card:hover:where(:not(:disabled):not([aria-disabled='true'])), .header-menu-card.active { background: var(--interactive-active-bg); border-color: var(--accent-border); color: var(--interactive-hover-text); }
+src/nmellow/index.css:400:.header-menu-card.active { transform: translateY(-1px); }
+src/nmellow/index.css:401:.header-menu-card:hover:where(:not(:disabled):not([aria-disabled='true'])) > span, .header-menu-card.active > span { background: var(--mint); color: var(--teal-bright); }
+src/nmellow/index.css:402:.header-menu-status { background: var(--mint); border-radius: var(--radius-sm); color: var(--teal); font-size: var(--nm-text-xs); margin: calc(var(--space-2) * -1) 0 0; padding: var(--space-4); text-align: center; }
+src/nmellow/index.css:403:.header-menu-account { background: var(--surface-muted); border: var(--stroke-hairline) solid var(--line); border-radius: var(--radius-lg); padding: var(--space-4); }
+src/nmellow/index.css:404:.header-menu-profile { align-items: center; background: none; border: 0; border-radius: var(--radius-md); color: var(--body); cursor: pointer; display: flex; gap: var(--space-5); padding: var(--space-4); text-align: left; width: 100%; }
+src/nmellow/index.css:405:.header-menu-profile:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); color: var(--interactive-hover-text); }
+src/nmellow/index.css:406:.header-menu-profile > span:not(.avatar) { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+src/nmellow/index.css:407:.header-menu-profile strong, .header-menu-profile small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+src/nmellow/index.css:408:.header-menu-profile strong { font-size: var(--nm-text-xs); }
+src/nmellow/index.css:409:.header-menu-profile small { color: var(--muted); font-size: var(--nm-text-xs); margin-top: var(--space-1); }
+src/nmellow/index.css:410:.header-menu-profile > svg { flex: 0 0 auto; transform: rotate(-90deg); }
+src/nmellow/index.css:411:.header-menu-account > div { display: grid; gap: var(--space-3); grid-template-columns: 1fr 1fr; margin-top: var(--space-3); }
+src/nmellow/index.css:412:.header-menu-account > div > button { align-items: center; background: var(--surface); border: var(--stroke-hairline) solid var(--line); border-radius: var(--radius-sm); color: var(--body); cursor: pointer; display: flex; font-size: var(--nm-text-xs); gap: var(--space-3); justify-content: center; padding: var(--space-4); }
+src/nmellow/index.css:413:.header-menu-account > div > button:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); border-color: var(--accent-border); color: var(--interactive-hover-text); }
+src/nmellow/index.css:414:.header-menu-account > div > button.destructive { color: var(--danger-muted); }
+src/nmellow/index.css:427:.profile-switcher-list .header-button { align-items: center; border: 0; border-radius: var(--radius-sm); display: flex; gap: var(--space-5); padding: var(--space-4); width: 100%; }
+src/nmellow/index.css:428:.profile-switcher-list .header-button:hover:where(:not(:disabled):not([aria-disabled='true'])), .profile-switcher-list .header-button.selected { background: var(--surface-muted); }
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.

@@ -1,0 +1,132 @@
+/*
+ * Shared tab paint: selected styling remains owned by each existing group.
+ * Match semantic tabs or an explicit single-selection group, never every
+ * aria-pressed button (reactions, Topic Chips, switches, follow actions, etc.).
+ *
+ * The inactive selector intentionally stays matched during hover, pointer
+ * press, focus and disabled states. Important paint declarations defeat legacy
+ * soft-surface and button-variant layers without changing any box geometry.
+ */
+:root { --nm-tab-height-scale: .8; }
+
+/*
+ * Original metrics remain explicit so compaction is exactly proportional,
+ * rather than rounding every variant to the same height. Fractional values
+ * intentionally supersede the even-pixel grid/mobile height floor for tabs.
+ */
+:root body:has(> #root) :where(
+  button[role='tab'],
+  :is(
+    [role='tablist'], .nm-tab-group,
+    .page-tabs, .mobile-nav,
+    .message-filter-tabs, .shared-details-tabs,
+    .creator-date-filters, .creator-management-tabs,
+    .notification-dropdown-filters, .create-kind-grid,
+    .create-choice-group, .feed-mode-options, .collection-strip,
+    .settings-system > aside > nav
+  ) > button
+) {
+  --nm-tab-base-height: var(--nm-tabs-height);
+  --nm-tab-base-padding-block: var(--space-0);
+  --nm-tab-target-height: calc(var(--nm-tab-base-height) * var(--nm-tab-height-scale));
+  box-sizing: border-box;
+  height: var(--nm-tab-target-height) !important;
+  min-height: var(--nm-tab-target-height) !important;
+  padding-block: calc(var(--nm-tab-base-padding-block) * var(--nm-tab-height-scale)) !important;
+  align-content: center;
+}
+
+:root body:has(> #root) :is(.page-tabs, .message-filter-tabs, .shared-details-tabs, .create-kind-grid, .creator-management-tabs) > button {
+  --nm-tab-base-padding-block: var(--space-4);
+}
+:root body:has(> #root) :is(button[role='tab'].nm-Button, [role='tablist'] > .nm-Button, .page-tabs > .nm-Button) {
+  --nm-tab-base-padding-block: var(--space-0);
+}
+:root body:has(> #root) .creator-date-filters > button {
+  --nm-tab-base-height: 34px;
+  --nm-tab-base-padding-block: var(--space-3);
+}
+:root body:has(> #root) .notification-dropdown-filters > button {
+  --nm-tab-base-height: calc(var(--type-button-line) + var(--space-3) + var(--space-3));
+  --nm-tab-base-padding-block: var(--space-3);
+}
+:root body:has(> #root) .create-choice-group > button { --nm-tab-base-height: var(--nm-button-sm-height); }
+:root body:has(> #root) .feed-mode-options > button {
+  --nm-tab-base-height: calc(var(--space-16) + var(--space-5) + var(--space-5) + var(--stroke-default));
+  --nm-tab-base-padding-block: var(--space-5);
+}
+:root body:has(> #root) .collection-strip > button {
+  --nm-tab-base-height: calc(var(--nm-tag-height) + var(--space-5) + var(--type-button-line) + var(--nm-field-padding-inline) + var(--nm-field-padding-inline) + var(--stroke-default));
+  --nm-tab-base-padding-block: var(--nm-field-padding-inline);
+  justify-content: center;
+}
+:root body:has(> #root) .collection-strip > button > :is(span, strong) { flex-shrink: 0; }
+:root body:has(> #root) .collection-strip > button > strong { margin-top: calc(var(--space-5) * var(--nm-tab-height-scale)); }
+
+/* Wrapped labels retain their font size and wrapping width. Scaling their line
+   boxes as well keeps auto-height rows proportional instead of clipping text. */
+:root body:has(> #root) :is(.nm-tab-group, .settings-system > aside > nav) > button {
+  --nm-tab-base-padding-block: var(--space-5);
+  height: auto !important;
+  line-height: calc(var(--type-button-line) * var(--nm-tab-height-scale));
+}
+:root body:has(> #root) .nm-tab-group > button { --nm-tab-base-height: var(--nm-button-md-height); }
+:root body:has(> #root) .nm-tab-group > .nm-Button {
+  --nm-tab-base-height: var(--nm-button-height);
+  --nm-tab-base-padding-block: var(--space-0);
+}
+:root body:has(> #root) :is(.creator-date-filters, .creator-management-tabs, .notification-dropdown-filters, .create-choice-group, .nm-tab-group) > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Keep full-sized glyphs and the original line height in stacked navigation.
+   Only the vertical icon/label gap contracts to the available compact height. */
+:root body:has(> #root) .mobile-nav > button {
+  row-gap: var(--nm-tab-stack-gap, max(0px, calc(var(--nm-tab-target-height) - var(--nm-icon-md) - var(--nm-text-xs-line))));
+}
+:root body:has(> #root) .mobile-nav > button > .nm-icon { flex-shrink: 0; }
+
+/* Compact visible segment tracks, not their surrounding headers or footers.
+   Inline padding, column gaps, radii and shared separator strokes stay intact. */
+:root body:has(> #root) :is(.message-filter-tabs, .shared-details-tabs, .creator-date-filters, .create-choice-group, .nm-tab-group) {
+  padding-block: calc(var(--space-2) * var(--nm-tab-height-scale));
+  row-gap: calc(var(--space-2) * var(--nm-tab-height-scale));
+}
+:root body:has(> #root) .notification-dropdown-filters { padding-block: calc(var(--space-6) * var(--nm-tab-height-scale)); }
+:root body:has(> #root) :is(.create-kind-grid, .feed-mode-options) { row-gap: calc(var(--space-4) * var(--nm-tab-height-scale)); }
+:root body:has(> #root) .collection-strip { row-gap: calc(var(--space-5) * var(--nm-tab-height-scale)); }
+:root body:has(> #root) .settings-system > aside > nav { row-gap: calc(var(--space-1) * var(--nm-tab-height-scale)); }
+
+@media (width < 600px) {
+  :root body:has(> #root) :is(.creator-date-filters, .notification-dropdown-filters, .create-choice-group, .nm-tab-group) > button {
+    --nm-tab-base-height: var(--nm-touch-target);
+  }
+  :root body:has(> #root) .nm-tab-group > .nm-Button { --nm-tab-base-height: max(var(--nm-touch-target), var(--nm-button-height)); }
+  :root body:has(> #root) .settings-system > aside > nav {
+    padding-bottom: calc(var(--space-1) * var(--nm-tab-height-scale));
+    row-gap: calc(var(--space-4) * var(--nm-tab-height-scale));
+  }
+}
+
+:root body:has(> #root) :is(
+  button[role='tab'],
+  :is(
+    [role='tablist'], .nm-tab-group,
+    .page-tabs, .header-nav, .mobile-nav,
+    .message-filter-tabs, .shared-details-tabs,
+    .creator-date-filters, .creator-management-tabs,
+    .notification-dropdown-filters, .create-kind-grid,
+    .create-choice-group, .feed-mode-options, .collection-strip,
+    .settings-system > aside > nav
+  ) > button
+):not(:is(
+  .active, .selected,
+  [aria-selected='true'], [aria-pressed='true'],
+  [aria-checked='true'], [aria-current='page']
+)) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

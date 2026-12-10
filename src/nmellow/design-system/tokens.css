@@ -1,0 +1,155 @@
+/* nmellow Unified Design System V1.0 — geometry only; existing palette is retained. */
+:root {
+  --space-0: 0px;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 10px;
+  --space-6: 12px;
+  --space-8: 16px;
+  --space-10: 20px;
+  --space-12: 24px;
+  --space-16: 32px;
+  --space-20: 40px;
+  --space-24: 48px;
+  --space-28: 56px;
+  --space-32: 64px;
+  --space-40: 80px;
+  --space-48: 96px;
+
+  --stroke-hairline: 1px;
+  --stroke-default: 2px;
+  --stroke-strong: 3px;
+  --stroke-icon: 1.8;
+  --nm-color-page: var(--page);
+  --nm-color-surface: var(--surface);
+  --nm-color-input: var(--surface);
+  --nm-color-border: var(--line);
+  --nm-color-primary: var(--nm-primary-background);
+  --nm-color-secondary: var(--nm-soft-surface);
+  --nm-color-text: var(--ink);
+  --nm-color-muted: var(--muted);
+  --nm-color-accent: var(--teal);
+  --nm-color-success: var(--status-allowed);
+  --nm-color-warning: var(--status-sensitive);
+  --nm-color-error: var(--danger);
+  --nm-color-focus: var(--focus-border);
+  --nm-text-xs: 12px;
+  --nm-text-xs-line: 18px;
+  --nm-text-sm: 14px;
+  --nm-text-sm-line: 20px;
+  --nm-text-md: 16px;
+  --nm-text-md-line: 24px;
+  --nm-text-lg: 18px;
+  --nm-text-lg-line: 28px;
+  --nm-heading-xs: 20px;
+  --nm-heading-xs-line: 28px;
+  --nm-heading-sm: 24px;
+  --nm-heading-sm-line: 32px;
+  --nm-heading-md: 28px;
+  --nm-heading-md-line: 36px;
+  --nm-heading-lg: 32px;
+  --nm-heading-lg-line: 40px;
+  --nm-heading-xl: 40px;
+  --nm-heading-xl-line: 48px;
+  --nm-display-sm: 48px;
+  --nm-display-sm-line: 56px;
+  --nm-display-lg: 64px;
+  --nm-display-lg-line: 72px;
+
+  --nm-shell-max: 1728px;
+  --nm-content-max: 860px;
+  --nm-form-max: 860px;
+  --nm-form-inner: 812px;
+  --nm-field-max: 394px;
+  --nm-field-height: var(--space-24);
+  --nm-field-padding-inline: 14px;
+  --nm-field-padding-block: var(--space-6);
+  --nm-field-label-gap: var(--space-5);
+  --nm-field-gap: var(--space-10);
+  --nm-field-column-gap: var(--space-12);
+  --nm-field-note-gap: var(--space-4);
+  --nm-textarea-min: 120px;
+  --nm-form-padding: var(--space-12);
+  --nm-form-title-gap: var(--space-4);
+  --nm-form-subtitle-gap: var(--space-28);
+  --nm-form-action-gap: var(--space-12);
+  --nm-section-gap: var(--space-16);
+  --nm-section-gap-large: var(--space-24);
+  --nm-column-gap: var(--space-12);
+  --nm-page-gutter: var(--space-16);
+  --nm-page-top-spacing: var(--space-16);
+  --nm-page-bottom-spacing: var(--space-16);
+  --nm-fixed-footer-clearance: 0px;
+
+  --nm-button-xs-height: var(--space-16);
+  --nm-button-sm-height: 36px;
+  --nm-button-md-height: var(--space-20);
+  --nm-button-lg-height: var(--space-24);
+  --nm-button-xl-height: var(--space-28);
+  --nm-button-gap: var(--space-4);
+  --nm-button-group-gap: var(--space-4);
+  --nm-button-group-gap-large: var(--space-6);
+  --nm-button-radius: 12px;
+  --nm-input-radius: 12px;
+  --nm-pill-radius: 9999px;
+  --nm-touch-target: 44px;
+  --nm-card-compact-padding: var(--space-6);
+  --nm-card-compact-radius: 12px;
+  --nm-card-compact-gap: var(--space-4);
+  --nm-card-compact-section: var(--space-8);
+  --nm-card-default-padding: var(--space-8);
+  --nm-card-default-radius: 16px;
+  --nm-card-default-gap: var(--space-8);
+  --nm-card-default-section: var(--space-12);
+  --nm-card-large-padding: var(--space-12);
+  --nm-card-large-radius: 24px;
+  --nm-card-large-gap: var(--space-12);
+  --nm-card-large-section: var(--space-16);
+  --nm-icon-xs: 12px;
+  --nm-icon-sm: 16px;
+  --nm-icon-md: 20px;
+  --nm-icon-lg: 24px;
+  --nm-icon-xl: 32px;
+  --nm-avatar-xs: 32px;
+  --nm-avatar-sm: 40px;
+  --nm-avatar-md: 48px;
+  --nm-avatar-lg: 56px;
+  --nm-avatar-xl: 64px;
+  --nm-avatar-2xl: 80px;
+  --nm-avatar-xs-radius: 10px;
+  --nm-avatar-sm-radius: 12px;
+  --nm-avatar-md-radius: 12px;
+  --nm-avatar-lg-radius: 16px;
+  --nm-avatar-xl-radius: 16px;
+  --nm-avatar-2xl-radius: 20px;
+  --nm-checkbox-size: 20px;
+  --nm-radio-size: 20px;
+  --nm-toggle-height: 24px;
+  --nm-search-height: 48px;
+  --nm-header-height: 92px;
+  --nm-header-logo-size: 48px;
+  --nm-header-search-width: 306px;
+  --nm-header-side-track: 370px;
+  --nm-header-nav-max: 840px;
+  --nm-dropdown-height: 40px;
+  --nm-tabs-height: 48px;
+  --nm-navigation-height: 48px;
+  --nm-mobile-header-height: 112px;
+  --nm-menu-item-height: 40px;
+  --nm-pagination-height: 40px;
+  --nm-chip-height: 32px;
+  --nm-tag-height: 28px;
+}
+
+/* Continuous V1.0 bands: desktop >=1280, small desktop 1024–1279,
+   tablet 768–1023, large mobile 600–767, mobile <600. */
+@media (768px <= width < 1024px) { :root { --nm-page-gutter: var(--space-12); } }
+@media (width < 768px) { :root { --nm-page-gutter: var(--space-6); } }
+@media (600px <= width <= 900px) {
+  :root { --nm-fixed-footer-clearance: calc(66px + env(safe-area-inset-bottom, 0px) + var(--nm-page-gutter)); }
+}
+@media (width < 600px) {
+  :root { --nm-fixed-footer-clearance: calc(64px + env(safe-area-inset-bottom, 0px)); }
+}

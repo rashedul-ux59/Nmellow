@@ -1,0 +1,26 @@
+{
+  "/nmellow/images/Icon_For_Light.png": {
+    "width": 350,
+    "height": 410
+  },
+  "/nmellow/images/Logo_For_Dark.png": {
+    "width": 500,
+    "height": 100
+  },
+  "/nmellow/images/Logo_For_Light.png": {
+    "width": 500,
+    "height": 100
+  },
+  "/nmellow/images/little-steps-classroom.svg": {
+    "width": 1200,
+    "height": 700
+  },
+  "/nmellow/images/nmellow-icon-dark.svg": {
+    "width": 750,
+    "height": 750
+  },
+  "/nmellow/images/nmellow-icon-light.svg": {
+    "width": 750,
+    "height": 750
+  }
+}

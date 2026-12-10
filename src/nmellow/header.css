@@ -1,0 +1,292 @@
+/*
+ * Header-only responsive layout.
+ *
+ * These constants intentionally duplicate the page's visual geometry instead
+ * of consuming page-shell, grid, gutter, spacing, or component-size tokens.
+ * The body and header can therefore evolve independently while retaining the
+ * same rendered column rhythm.
+ */
+:root body:has(> #root) .app {
+  --nmellow-header-frame-height: 92px;
+  --nmellow-header-mobile-height: 112px;
+  --nmellow-header-shell-max: 1728px;
+  --nmellow-header-gutter: 32px;
+  --nmellow-header-column-gap: 32px;
+  --nmellow-header-center-width: 860px;
+  --nmellow-header-small-left: 232px;
+  --nmellow-header-small-right: 190px;
+  --nmellow-header-logo-size: 48px;
+  --nmellow-header-search-height: 48px;
+  --nmellow-header-search-max: 306px;
+  --nmellow-header-brand-gap: 16px;
+  --nmellow-header-actions-gap: 8px;
+  --nmellow-header-tablet-gap: 16px;
+  --nmellow-header-mobile-row-gap: 8px;
+  --nmellow-header-mobile-padding-block: 4px;
+}
+
+:root body:has(> #root) .topbar {
+  height: var(--nmellow-header-frame-height);
+  left: 0;
+  right: 0;
+  top: 0;
+  border-bottom-width: 1px;
+  border-radius: 0;
+}
+
+:root body:has(> #root) .topbar-inner {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    var(--nmellow-header-center-width)
+    minmax(0, 1fr);
+  grid-template-rows: 1fr var(--nmellow-header-search-height) 1fr;
+  column-gap: var(--nmellow-header-column-gap);
+  row-gap: 0;
+  width: min(
+    calc(100% - (2 * var(--nmellow-header-gutter))),
+    var(--nmellow-header-shell-max)
+  );
+  max-width: var(--nmellow-header-shell-max);
+  height: 100%;
+  margin-inline: auto;
+  padding: 0;
+}
+
+:root body:has(> #root) .topbar-left {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--nmellow-header-brand-gap);
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+
+:root body:has(> #root) .header-brand,
+:root body:has(> #root) .header-brand-icon {
+  width: var(--nmellow-header-logo-size);
+  height: var(--nmellow-header-logo-size);
+}
+
+:root body:has(> #root) .header-brand {
+  flex: 0 0 var(--nmellow-header-logo-size);
+  border-radius: 8px;
+}
+
+:root body:has(> #root) .topbar .global-search {
+  flex: 1 1 auto;
+  width: min(100%, var(--nmellow-header-search-max));
+  max-width: var(--nmellow-header-search-max);
+  min-width: 0;
+  height: var(--nmellow-header-search-height);
+  min-height: var(--nmellow-header-search-height);
+}
+
+:root body:has(> #root) .header-nav {
+  grid-column: 2;
+  grid-row: 2 / -1;
+  align-self: stretch;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+
+:root body:has(> #root) .header-nav > button {
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100% !important;
+  min-height: 100% !important;
+  padding-block: 0 !important;
+  row-gap: 4px;
+}
+
+:root body:has(> #root) .header-nav > button > .nm-icon {
+  flex-shrink: 0;
+}
+
+/* Header-only exception to transparent inactive tabs: match Post React.
+   Do not override selected navigation paint, indicators, or icon/text states. */
+@media (hover: hover) {
+  :root body:has(> #root) .header-nav > button:not(:is(
+    .active, .selected,
+    [aria-selected='true'], [aria-pressed='true'],
+    [aria-checked='true'], [aria-current='page']
+  )):hover:where(:not(:disabled):not([aria-disabled='true'])) {
+    background-color: var(--interactive-hover-bg) !important;
+    border-radius: var(--radius-sm);
+  }
+}
+
+:root body:has(> #root) .topbar-right {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nmellow-header-actions-gap);
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+}
+
+/* Large desktop: capped shell with body-like flexible side tracks. */
+@media (width >= 1728px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 32px;
+    --nmellow-header-column-gap: 32px;
+    --nmellow-header-center-width: 860px;
+  }
+}
+
+/* Standard desktop: the center remains exactly 860px while sides contract. */
+@media (1280px <= width < 1728px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 32px;
+    --nmellow-header-column-gap: 32px;
+    --nmellow-header-center-width: 860px;
+  }
+}
+
+/* Small desktop: align the left and center starts with the two-column body. */
+@media (1024px <= width < 1280px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 32px;
+    --nmellow-header-small-left: clamp(208px, 24.2vw, 232px);
+  }
+
+  :root body:has(> #root) .topbar-inner {
+    grid-template-columns:
+      var(--nmellow-header-small-left)
+      minmax(0, 1fr)
+      var(--nmellow-header-small-right);
+  }
+}
+
+@media (901px <= width < 1024px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 24px;
+    --nmellow-header-small-left: clamp(208px, 24.2vw, 232px);
+    --nmellow-header-small-right: 152px;
+    --nmellow-header-actions-gap: 4px;
+  }
+
+  :root body:has(> #root) .topbar-inner {
+    grid-template-columns:
+      var(--nmellow-header-small-left)
+      minmax(0, 1fr)
+      var(--nmellow-header-small-right);
+  }
+
+  :root body:has(> #root) .header-nav > button {
+    padding-inline: 0;
+  }
+}
+
+/* Tablet and large-mobile top bars keep actions separate from a fluid search. */
+@media (600px <= width < 901px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 24px;
+  }
+
+  :root body:has(> #root) .topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nmellow-header-tablet-gap);
+    width: calc(100% - (2 * var(--nmellow-header-gutter)));
+  }
+
+  :root body:has(> #root) .topbar-left {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  :root body:has(> #root) .topbar-right {
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  :root body:has(> #root) .header-nav {
+    display: none;
+  }
+
+  :root body:has(> #root) .mobile-nav {
+    left: var(--nmellow-header-gutter);
+    right: var(--nmellow-header-gutter);
+  }
+}
+
+@media (600px <= width < 768px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 12px;
+  }
+}
+
+/* Mobile: a dedicated two-row top bar plus the existing bottom navigation. */
+@media (width < 600px) {
+  :root body:has(> #root) .app {
+    --nmellow-header-gutter: 12px;
+  }
+
+  :root body:has(> #root) .topbar {
+    height: var(--nmellow-header-mobile-height);
+    top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+
+  :root body:has(> #root) .topbar-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows:
+      var(--nmellow-header-logo-size)
+      var(--nmellow-header-search-height);
+    gap: var(--nmellow-header-mobile-row-gap) var(--nmellow-header-tablet-gap);
+    width: calc(100% - (2 * var(--nmellow-header-gutter)));
+    padding-block: var(--nmellow-header-mobile-padding-block);
+  }
+
+  :root body:has(> #root) .topbar .topbar-left {
+    display: contents;
+  }
+
+  :root body:has(> #root) .topbar .header-brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  :root body:has(> #root) .topbar .topbar-right {
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    gap: 2px;
+  }
+
+  :root body:has(> #root) .topbar .global-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+  }
+
+  :root body:has(> #root) .header-nav {
+    display: none;
+  }
+
+  :root body:has(> #root) .mobile-nav {
+    left: var(--nmellow-header-gutter);
+    right: var(--nmellow-header-gutter);
+  }
+
+  :root body:has(> #root) :is(.profile-menu, .profile-account-menu, .header-essential-menu) {
+    top: calc(140px + env(safe-area-inset-top, 0px));
+  }
+}

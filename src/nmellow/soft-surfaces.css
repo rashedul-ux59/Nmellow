@@ -1,0 +1,186 @@
+:root {
+  /* Approved App Menu surfaces: shared by secondary/menu controls only. */
+  --nm-soft-surface: rgba(30, 55, 65, .035);
+  --nm-soft-surface-hover: rgba(30, 55, 65, .065);
+  --nm-soft-surface-active: var(--interactive-active-bg);
+  --nm-soft-radius: var(--nm-button-radius);
+  --nm-soft-transition: 180ms ease-out;
+}
+
+/* Text navigation actions never acquire a button/menu surface or icon halo.
+   Keep native focus outlines and all component-owned geometry intact. */
+:root body:has(> #root) .app .nm-text-action {
+  --nm-button-hover-background: transparent;
+  --nm-button-active-background: transparent;
+  --nm-button-hover-foreground: var(--teal-bright);
+  --nm-button-active-foreground: var(--teal-bright);
+  --nm-button-hover-border: transparent;
+  --nm-button-active-border: transparent;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transition: color var(--nm-button-duration) var(--nm-button-easing), outline-color var(--nm-button-duration) var(--nm-button-easing);
+}
+:root body:has(> #root) .app .nm-text-action:where(:not(:disabled):not([aria-disabled='true'])):is(:hover, :active, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--teal-bright);
+}
+:root body:has(> #root) .app .nm-text-action .nm-icon {
+  --nm-icon-halo: 0;
+}
+:root body:has(> #root) .app .nm-text-action > span:has(> .nm-icon) {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme='dark'] {
+  --nm-soft-surface: rgba(255, 255, 255, .045);
+  --nm-soft-surface-hover: rgba(255, 255, 255, .075);
+}
+
+/*
+ * Deliberate opt-in inventory. Do not broaden to all buttons or all popovers:
+ * primary actions, text links, input controls and toggles keep their hierarchy.
+ * Geometry/typography remain owned by each component; only surfaces change.
+ */
+:where(body:has(> #root)) :is(
+  .profile-account-link,
+  .profile-quick-grid > button, .profile-manager-card,
+  .profile-see-all, .profile-create-card, .profile-signout,
+  .profile-menu > button, .profile-switcher-list > button,
+  .post-menu > button, .person-menu > button,
+  .community-filter-menu > button, .chat-options-menu > button,
+  .message-attachment-menu > button, .nm-search-popup button[role='option'],
+  button[role='menuitemradio']:not(.header-menu-card),
+  .feed-mode-options > button, .feed-more-controls,
+  .create-kind-grid > button, .create-popup .create-media-action,
+  .create-choice-group > button, .create-popup .add-poll-option,
+  .suggested-topic-list button, .selected-topic-row > button:not(.topic-name-button),
+  .customize-button, .saved-toolbar > button,
+  .community-filter, .feed-preset-list button,
+  /* Settings sidebar is intentionally excluded; see transparent exception below. */
+  .settings-link-row,
+  .settings-link-list > button, .settings-secondary-action, .settings-status-action,
+  .modern-setting-row > button, .settings-form-row > button,
+  .settings-form-grid > footer button:not(:last-child),
+  .security-setting-row button, .security-card > header > button,
+  .security-verification-grid article > button, .security-history-list article > button,
+  .security-dialog footer button:not(.primary),
+  .feed-preference-section > summary, .settings-detail-group > summary,
+  .preference-chip-list > button, .creator-date-filters > button,
+  .message-filter-tabs > button, .shared-details-tabs > button,
+  .notification-list article > button,
+  .discover-preferences footer button:not(:first-child)
+):not(.primary, .destructive, .switch, .settings-switch, .nm-text-selector, .feed-select, [role='switch']) {
+  --nm-button-hover-background: var(--nm-soft-surface-hover);
+  --nm-button-active-background: var(--nm-soft-surface-active);
+  background: var(--nm-soft-surface);
+  border-color: transparent;
+  border-radius: var(--nm-soft-radius);
+  box-shadow: none;
+  transform: none;
+  transition: background-color var(--nm-soft-transition);
+
+  &:where(:not(:disabled):not([aria-disabled='true'])):hover {
+    background: var(--nm-soft-surface-hover);
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  &:where(:not(:disabled):not([aria-disabled='true'])):is(
+    .active, .selected, [aria-selected='true'], [aria-pressed='true'], [aria-current='page'], :active
+  ) {
+    background: var(--nm-soft-surface-active);
+    color: var(--teal);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: var(--nm-button-focus-width) solid var(--nm-button-focus-color);
+    outline-offset: var(--nm-button-focus-offset);
+  }
+  &:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+    opacity: var(--nm-button-disabled-opacity);
+    transition: none;
+  }
+  /* Menu-style destructive actions retain the existing danger language. */
+  &:is(.profile-signout, .muted):where(:not(:disabled):not([aria-disabled='true'])):is(:hover, :active) {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+html[data-reduced-motion='true'] :where(body:has(> #root)) :is(button, summary) {
+  transition-duration: 0s;
+}
+
+/*
+ * Intentional design-system exception: Settings category navigation is a
+ * transparent text list, NOT a soft-surface menu. Keep this out of the opt-in
+ * inventory above; only the current category receives a teal surface.
+ * Scope to nav so search results and the main Settings controls stay unchanged.
+ */
+:where(body:has(> #root)) .settings-system > aside > nav button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: var(--nm-soft-radius);
+  box-shadow: none;
+  transform: none;
+  transition: color var(--nm-soft-transition);
+}
+:where(body:has(> #root)) .settings-system > aside > nav button:not(.active):where(:hover, :active, :focus-visible) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--teal);
+}
+:where(body:has(> #root)) .settings-system > aside > nav button.active {
+  background: var(--nm-soft-surface-active);
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--teal);
+}
+
+/* Intentional global exception: text-based dropdown labels are not surface
+ * buttons. Use nm-text-selector for future labels; native form selects and
+ * dropdown menu options keep their component-specific styling. */
+:where(body:has(> #root)) :is(.nm-text-selector, .feed-select) {
+  background: transparent;
+  box-shadow: none;
+  --nm-button-hover-background: transparent;
+  --nm-button-active-background: transparent;
+  transition: color var(--nm-soft-transition), outline-color var(--nm-soft-transition);
+}
+:where(body:has(> #root)) :is(.nm-text-selector, .feed-select):where(:not(:disabled):not([aria-disabled='true'])):is(:hover, :active, [aria-expanded='true']) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--teal);
+}
+
+/* Feed options and topic selection rows are lists, not standalone buttons.
+ * Keep geometry and control styling intact; only selected rows receive fill.
+ * The scoped listbox selector also covers the portaled topic search results. */
+:where(body:has(> #root)) :is(
+  .feed-menu > button,
+  .feed-topic-section .topic-name-button,
+  .feed-topic-section .subtopic-list > label,
+  .nm-search-popup [role='listbox'][aria-label='Search topics and subtopics suggestions'] > button
+):is(button, label) {
+  background: transparent;
+  --nm-button-hover-background: transparent;
+  --nm-button-active-background: transparent;
+  transition: color var(--nm-soft-transition), background-color var(--nm-soft-transition);
+
+  &:where(:not(:disabled):not([aria-disabled='true'])):is(:hover, :active) {
+    background: transparent;
+    color: var(--teal);
+  }
+  &:is(.selected, [aria-selected='true'], :has(input:checked)) {
+    background: var(--mint);
+    color: var(--teal);
+  }
+}

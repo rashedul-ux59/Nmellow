@@ -1,0 +1,41 @@
+/* Shared header-search visuals. Scope adapters only control placement and size. */
+.global-search.nm-search { align-items: center; background: var(--surface-muted); border: var(--stroke-hairline) solid transparent; border-radius: var(--radius-sm); color: var(--muted); display: flex; gap: var(--space-4); height: var(--control-height); min-width: 0; padding: 0 var(--space-6); position: relative; transition: background-color 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out; }
+.global-search.nm-search:hover { background: var(--interactive-hover-bg); border-color: var(--accent-border); color: var(--interactive-hover-text); }
+.global-search.nm-search:focus-within { background: var(--surface); border-color: var(--focus-border); box-shadow: 0 0 0 2px var(--focus-shadow); }
+.global-search.nm-search > input { background: transparent; border: 0; border-radius: 0; box-shadow: none; color: var(--ink); flex: 1; font-family: var(--font-ui); font-size: var(--type-input-size); font-weight: var(--font-weight-regular); line-height: var(--type-input-line); min-height: 0; min-width: 0; outline: 0; padding: 0; width: 100%; }
+.global-search.nm-search > input::placeholder { color: var(--muted); }
+.nm-search > .nm-icon { flex: 0 0 auto; }
+.global-search.nm-search > .nm-search-clear { align-items: center; background: transparent; border: 0; border-radius: var(--radius-full); color: var(--muted); cursor: pointer; display: flex; flex: 0 0 auto; height: var(--space-12); justify-content: center; min-height: 0; padding: 0; width: var(--space-12); }
+.global-search.nm-search > .nm-search-clear:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); color: var(--teal); }
+.nm-search-popup { background: var(--surface); border: var(--stroke-hairline) solid var(--line); border-radius: var(--radius-md); box-shadow: var(--popover-shadow); color: var(--body); font-family: var(--font-ui); overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--space-4) / 2); position: fixed; z-index: 180; }
+.nm-search-popup [role='option'] { align-items: center; background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--body); cursor: pointer; display: flex; gap: var(--space-4); min-height: var(--control-height); padding: var(--space-4); text-align: left; width: 100%; }
+.nm-search-popup [role='option'].active, .nm-search-popup [role='option']:hover:where(:not(:disabled):not([aria-disabled='true'])) { background: var(--interactive-hover-bg); color: var(--interactive-hover-text); }
+.nm-search-popup [role='option']:disabled { cursor: not-allowed; opacity: .5; }
+.nm-search-popup [role='option'] > .nm-icon { flex: 0 0 auto; }
+.nm-search-popup [role='option'] > span { display: flex; flex-direction: column; min-width: 0; }
+.nm-search-popup strong { font-size: var(--type-body-sm-size); font-weight: var(--font-weight-semibold); line-height: var(--type-body-sm-line); overflow-wrap: anywhere; }
+.nm-search-popup small, .nm-search-popup p { color: var(--muted); font-size: var(--type-meta-size); line-height: var(--type-meta-line); overflow-wrap: anywhere; }
+.nm-search-popup p { margin: 0; padding: var(--space-8); }
+.nm-search-popup [role='alert'] > button { background: var(--mint); border: 0; color: var(--teal); cursor: pointer; margin: 0 var(--space-8) var(--space-8); padding: var(--space-4); }
+.saved-toolbar > .nm-search { flex: 0 1 260px; margin-right: auto; }
+.conversation-list > .nm-search, .active-chat > .nm-search { flex: 0 0 auto; }
+.active-chat > .in-conversation-search { margin: var(--space-4) var(--space-8); }
+.interest-toolbar > .nm-search { flex: 0 1 280px; }
+.create-topics > .nm-search, .feed-topic-section > .nm-search, .custom-audience-search { flex: 0 0 auto; width: 100%; }
+.profile-search-select { width: 100%; }
+.profile-post-search { margin-bottom: var(--space-5); }
+.settings-search { margin-bottom: var(--space-6); }
+.global-search.nm-search-tags { flex-wrap: wrap; height: auto; min-height: var(--control-height-lg); padding: var(--space-4); }
+.global-search.nm-search-tags > input { min-width: 80px; width: auto; }
+.create-suggested-topics button:disabled { cursor: not-allowed; opacity: .48; }
+@media (max-width: 720px) {
+  .page-title:has(.nm-search) { align-items: stretch; flex-wrap: wrap; gap: var(--space-8); }
+  .page-title > .nm-search, .page-title > .community-header-actions { flex: 1 1 100%; max-width: none; width: 100%; }
+  .community-header-actions { flex-wrap: wrap; }
+  .community-header-actions > .nm-search { flex: 1 1 100%; max-width: none; width: 100%; }
+  .community-topic-section > header { flex-wrap: wrap; }
+  .community-section-header-actions { flex: 1 1 100%; flex-wrap: wrap; }
+  .community-section-header-actions > .nm-search { flex: 1 1 100%; max-width: none; width: 100%; }
+  .saved-toolbar, .interest-toolbar { flex-wrap: wrap; gap: var(--space-4); }
+  .saved-toolbar > .nm-search, .interest-toolbar > .nm-search { flex: 1 1 100%; max-width: none; width: 100%; }
+}

@@ -1,0 +1,442 @@
+/*
+ * nmellow Unified Design System V1.0.
+ * This application-owned foundation is changed only by an explicit DS update.
+ * No palette values are redefined here. Context adapters own geometry only.
+ */
+:root body:has(> #root) .nm-Input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--nm-field-max);
+  min-width: 0;
+  min-height: var(--nm-field-height);
+  padding: var(--nm-field-padding-block) var(--nm-field-padding-inline);
+  border: var(--stroke-hairline) solid var(--line);
+  border-radius: var(--nm-input-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--font-weight-regular) var(--nm-text-sm) / var(--nm-text-sm-line) var(--font-ui);
+  outline: 0;
+  box-shadow: none;
+  transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+:root body:has(> #root) input.nm-Input,
+:root body:has(> #root) select.nm-Input { height: var(--nm-field-height); }
+:root body:has(> #root) .nm-Input::placeholder { color: var(--muted); opacity: 1; }
+:root body:has(> #root) .nm-Input:focus {
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 var(--stroke-default) var(--focus-shadow);
+}
+:root body:has(> #root) .nm-Input[aria-invalid='true'],
+:root body:has(> #root) .invalid .nm-Input { border-color: var(--danger-border); }
+:root body:has(> #root) .nm-Input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 var(--stroke-default) var(--danger-line);
+}
+:root body:has(> #root) .valid .nm-Input { border-color: var(--success-border); }
+:root body:has(> #root) .nm-Input:disabled { opacity: .5; cursor: not-allowed; }
+:root body:has(> #root) textarea.nm-Textarea {
+  height: auto;
+  min-height: var(--nm-textarea-min);
+  padding: var(--nm-field-padding-inline);
+  resize: vertical;
+}
+/* The message composer retains its native ref-based auto-grow and Enter behavior. */
+:root body:has(> #root) .message-composer textarea.nm-Textarea {
+  min-height: var(--nm-field-height);
+  max-height: 240px;
+  resize: none;
+}
+:root body:has(> #root) .nm-Input--prefix { padding-inline-start: var(--space-20); }
+:root body:has(> #root) .nm-Input--suffix,
+:root body:has(> #root) .auth-field:has(button) .nm-Input { padding-inline-end: var(--space-24); }
+:root body:has(> #root) .auth-field > div > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--nm-button-md-height); height: var(--nm-button-md-height);
+  padding: 0; top: var(--space-2); right: var(--space-2);
+}
+
+/* Search composes the same surface around its icon, tags and clear button.
+   The inner input never adds a second border, height, or focus ring. */
+:root body:has(> #root) .global-search.nm-search {
+  box-sizing: border-box;
+  height: var(--nm-search-height);
+  min-height: var(--nm-search-height);
+  max-width: var(--nm-field-max);
+  padding: 0 var(--nm-field-padding-inline);
+  border: var(--stroke-hairline) solid var(--line);
+  border-radius: var(--nm-input-radius);
+  background: var(--surface);
+  gap: var(--space-4);
+  box-shadow: none;
+}
+:root body:has(> #root) .global-search.nm-search:focus-within {
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 var(--stroke-default) var(--focus-shadow);
+}
+:root body:has(> #root) .global-search.nm-search > .nm-Input {
+  flex: 1 1 0%;
+  width: 0;
+  height: calc(var(--nm-search-height) - var(--stroke-default));
+  min-height: 0;
+  min-width: 0;
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root body:has(> #root) .global-search.nm-search-tags { height: auto; padding-block: var(--space-4); }
+:root body:has(> #root) .global-search.nm-search-tags > .nm-Input { flex-basis: var(--space-32); }
+
+/* Form infrastructure: 24 + 394 + 24 + 394 + 24 = 860. */
+:root body:has(> #root) :is(.nm-Form, .auth-card, .profile-editor) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--nm-form-max);
+  min-width: 0;
+  margin-inline: auto;
+  padding: var(--nm-form-padding);
+}
+:root body:has(> #root) .auth-form { padding: 0; display: flex; flex-direction: column; gap: var(--nm-field-gap); }
+:root body:has(> #root) :is(.auth-field, .nm-field, .security-field) {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--nm-field-max);
+  margin-inline: auto;
+  gap: 0;
+}
+:root body:has(> #root) :is(.auth-field, .nm-field, .security-field) > :is(label, span):first-child {
+  margin-bottom: var(--nm-field-label-gap);
+  font-size: var(--nm-text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--nm-text-sm-line);
+}
+:root body:has(> #root) .nm-field > label { margin-bottom: var(--nm-field-label-gap); }
+:root body:has(> #root) label.nm-field {
+  display: block;
+  font: var(--font-weight-medium) var(--nm-text-sm) / var(--nm-text-sm-line) var(--font-ui);
+}
+:root body:has(> #root) label.nm-field > :is(.nm-Input, span:has(> .nm-Input), div:has(> .nm-Input)) {
+  display: block;
+  margin-block: var(--nm-field-label-gap) 0;
+}
+:root body:has(> #root) :is(.auth-field, .nm-field, .security-field) > :is(small, p):last-child {
+  margin-top: var(--nm-field-note-gap);
+  margin-bottom: 0;
+  font-size: var(--nm-text-xs);
+  line-height: var(--nm-text-xs-line);
+}
+:root body:has(> #root) :is(.field-row, .nm-field-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--nm-field-max)));
+  justify-content: center;
+  gap: var(--nm-field-gap) var(--nm-field-column-gap);
+  width: 100%;
+  max-width: var(--nm-form-inner);
+  min-width: 0;
+  margin-inline: auto;
+}
+:root body:has(> #root) :is(.auth-form, .profile-editor-fields) > :is(
+  .phone-field, .auth-checkbox, .password-strength, .checkbox-error,
+  .form-options, .auth-submit, .social-auth, .auth-switch, .form-alert
+) { width: 100%; max-width: var(--nm-field-max); margin-inline: auto; }
+:root body:has(> #root) .phone-field { gap: var(--nm-field-column-gap); }
+:root body:has(> #root) .auth-card h1 {
+  font: var(--font-weight-semibold) var(--nm-heading-md) / var(--nm-heading-md-line) var(--font-display);
+  margin: 0 0 var(--nm-form-title-gap);
+}
+:root body:has(> #root) .auth-card > :is(h1, .auth-subtitle, .auth-eyebrow, .auth-button),
+:root body:has(> #root) .auth-form > .auth-button,
+:root body:has(> #root) .verification-form {
+  width: 100%; max-width: var(--nm-field-max); margin-inline: auto;
+}
+:root body:has(> #root) .auth-card > .auth-eyebrow { display: block; }
+:root body:has(> #root) .code-inputs {
+  grid-template-columns: repeat(6, minmax(0, var(--nm-field-height)));
+  justify-content: center; gap: var(--space-4);
+}
+:root body:has(> #root) .auth-subtitle {
+  font-size: var(--nm-text-sm);
+  line-height: var(--nm-text-sm-line);
+  margin: 0 0 var(--nm-form-subtitle-gap);
+}
+:root body:has(> #root) :is(.auth-submit, .profile-editor-actions, .nm-form-actions) { margin-top: var(--nm-form-action-gap); }
+:root body:has(> #root) :is(.nm-form-actions, .profile-editor-actions, .settings-form-grid > footer,
+  .nm-form-layout .nm-panel > div:has(> .nm-Button)) { flex-wrap: wrap; }
+:root body:has(> #root) :is(.auth-switch, .nm-form-footer) { font-size: var(--nm-text-sm); margin-top: var(--nm-form-action-gap); }
+:root body:has(> #root) .profile-editor {
+  display: block; border: 0; border-radius: var(--nm-card-large-radius);
+  box-shadow: inset 0 0 0 var(--stroke-hairline) var(--line);
+}
+:root body:has(> #root) .profile-media-editor { min-height: 0; border-right: 0; padding-bottom: var(--space-12); }
+:root body:has(> #root) .profile-editor-fields { padding: 0; gap: var(--nm-field-gap); }
+:root body:has(> #root) .nm-form-sections {
+  max-width: var(--nm-form-max);
+  width: 100%;
+  margin-inline: auto;
+  padding: 0;
+}
+:root body:has(> #root) .nm-form-layout { width: 100%; max-width: var(--nm-shell-max); padding: 0; }
+:root body:has(> #root) .nm-form-layout .nm-panel { max-width: var(--nm-form-max); width: 100%; }
+:root body:has(> #root) .settings-form-grid {
+  gap: var(--nm-field-gap) var(--nm-field-column-gap);
+  max-width: var(--nm-form-inner);
+  margin-inline: auto;
+}
+:root body:has(> #root) .settings-form-grid > label { min-width: 0; max-width: var(--nm-field-max); width: 100%; justify-self: center; }
+:root body:has(> #root) .settings-form-grid > label > span:first-child {
+  font-size: var(--nm-text-sm); font-weight: var(--font-weight-medium); margin-bottom: var(--nm-field-label-gap);
+}
+:root body:has(> #root) .modern-setting-row:has(> .nm-Input) { flex-wrap: wrap; gap: var(--nm-column-gap); }
+:root body:has(> #root) .modern-setting-row > .nm-Input { flex: 0 1 var(--nm-field-max); }
+:root body:has(> #root) :is(.nm-field-stack, .nm-panel :is(.space-y-4, .space-y-5, .space-y-6):has(> .nm-field)) {
+  display: flex; flex-direction: column; gap: var(--nm-field-gap);
+}
+:root body:has(> #root) :is(.nm-field-stack, .nm-panel :is(.space-y-4, .space-y-5, .space-y-6):has(> .nm-field)) > * { margin-block: 0; }
+
+/* Only actual command buttons receive button geometry/paint. A native option,
+   Topic Chip, navigation item, toggle or inline link is not a command button. */
+:root body:has(> #root) .nm-Button {
+  --nm-button-height: var(--nm-button-md-height);
+  --nm-button-padding: var(--space-8);
+  --nm-button-font: var(--nm-text-sm);
+  --nm-button-line: var(--nm-text-sm-line);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: var(--nm-button-gap);
+  min-height: var(--nm-button-height);
+  height: auto;
+  padding: 0 var(--nm-button-padding);
+  border: var(--stroke-hairline) solid var(--line);
+  border-radius: var(--nm-button-radius);
+  font: var(--font-weight-semibold) var(--nm-button-font) / var(--nm-button-line) var(--font-ui);
+  cursor: pointer;
+  text-decoration: none;
+}
+:root body:has(> #root) .nm-Button[data-nm-button-size='xs'] { --nm-button-height: var(--nm-button-xs-height); --nm-button-padding: var(--space-6); --nm-button-font: var(--nm-text-xs); --nm-button-line: var(--nm-text-xs-line); }
+:root body:has(> #root) .nm-Button[data-nm-button-size='sm'] { --nm-button-height: var(--nm-button-sm-height); --nm-button-padding: var(--space-6); --nm-button-font: var(--nm-text-xs); --nm-button-line: var(--nm-text-xs-line); }
+:root body:has(> #root) .nm-Button[data-nm-button-size='lg'] { --nm-button-height: var(--nm-button-lg-height); --nm-button-padding: var(--space-10); }
+:root body:has(> #root) .nm-Button[data-nm-button-size='xl'] { --nm-button-height: var(--nm-button-xl-height); --nm-button-padding: var(--space-12); --nm-button-font: var(--nm-text-md); --nm-button-line: var(--nm-text-md-line); }
+:root body:has(> #root) .nm-Button[data-nm-button-size='icon'] { --nm-button-height: var(--nm-button-md-height); --nm-button-padding: 0; width: var(--nm-button-md-height); }
+:root body:has(> #root) .nm-Button[data-nm-button-size='icon-lg'] { --nm-button-height: var(--nm-button-lg-height); --nm-button-padding: 0; width: var(--nm-button-lg-height); }
+:root body:has(> #root) .nm-Button[data-nm-button-variant='secondary'] { background: var(--nm-soft-surface); color: var(--body); }
+:root body:has(> #root) .nm-Button[data-nm-button-variant='outline'] { background: transparent; color: var(--body); }
+:root body:has(> #root) .nm-Button:is([data-nm-button-variant='ghost'], [data-nm-button-variant='icon']) { background: transparent; border-color: transparent; color: var(--muted); }
+:root body:has(> #root) .nm-Button[data-nm-button-variant='destructive'] {
+  background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line);
+  --nm-button-hover-background: var(--danger-bg);
+  --nm-button-hover-foreground: var(--danger);
+  --nm-button-active-background: var(--danger-line);
+  --nm-button-active-foreground: var(--danger);
+}
+:root body:has(> #root) .nm-Button:is([data-nm-button-variant='primary'], [data-nm-button-variant='authentication']) {
+  background: var(--nm-primary-background); color: var(--nm-primary-foreground); border-color: var(--nm-primary-background);
+}
+:root body:has(> #root) .nm-Button:focus-visible { outline: var(--stroke-default) solid var(--teal-bright); outline-offset: var(--space-1); }
+:root body:has(> #root) .nm-Button:disabled { opacity: var(--nm-button-disabled-opacity); cursor: not-allowed; }
+:root body:has(> #root) .nm-Button:not(.nm-primary-button):hover:enabled {
+  background: var(--nm-button-hover-background);
+  color: var(--nm-button-hover-foreground);
+}
+:root body:has(> #root) .nm-Button:not(.nm-primary-button):active:enabled {
+  background: var(--nm-button-active-background);
+  color: var(--nm-button-active-foreground);
+}
+/* The approved Primary Button layer remains authoritative for hover/icon paint. */
+:root body:has(> #root) .nm-Button.nm-primary-button:hover:enabled {
+  background: var(--nm-primary-hover-background);
+  color: var(--nm-primary-foreground);
+}
+:root body:has(> #root) .nm-Button.nm-primary-button:active:enabled { background: var(--nm-primary-active-background); }
+:root body:has(> #root) .nm-Button .nm-icon { flex-shrink: 0; }
+:root body:has(> #root) :is(form button[type='submit']:not(.nm-Button), .create-post-footer .publish, .settings-form-grid > footer button:last-child) {
+  min-height: var(--nm-button-lg-height); padding-inline: var(--space-10);
+  border-radius: var(--nm-button-radius);
+  font-size: var(--nm-text-sm); line-height: var(--nm-text-sm-line); gap: var(--nm-button-gap);
+}
+:root body:has(> #root) .nm-Button[data-nm-button-size] .nm-icon { width: var(--nm-icon-sm); height: var(--nm-icon-sm); }
+:root body:has(> #root) .nm-Button:is([data-nm-button-size='lg'], [data-nm-button-size='xl'], [data-nm-button-size='icon'], [data-nm-button-size='icon-lg']) .nm-icon { width: var(--nm-icon-md); height: var(--nm-icon-md); }
+:root body:has(> #root) :is(.nm-button-group, .profile-editor-actions, .people-card-actions, .creator-page-actions) { display: flex; gap: var(--nm-button-group-gap); }
+:root body:has(> #root) :is(.nm-button-group--large, .profile-editor-actions:has(> .nm-Button[data-nm-button-size='lg'])) { gap: var(--nm-button-group-gap-large); }
+:root body:has(> #root) .nm-Button:is([data-nm-button-variant='primary'], [data-nm-button-variant='authentication']) .nm-icon {
+  --nm-icon-ink: var(--nm-primary-foreground);
+  --icon-hover-background: var(--nm-primary-icon-background);
+}
+:root body:has(> #root) :is(.primary-page-action, .community-create-button, .floating-create, .create-post-footer .publish,
+  .report-modal-actions .primary, .security-dialog footer .primary, .settings-form-grid > footer > button,
+  .profile-editor-actions > button, .signout-dialog button, .settings-secondary-action, .settings-status-action):not(.nm-Button) {
+  min-height: var(--nm-button-md-height);
+  border-radius: var(--nm-button-radius);
+  padding-inline: var(--space-8);
+  gap: var(--nm-button-gap);
+}
+
+/* Explicit card inventory, never covers, media, speech bubbles or static rows. */
+:root body:has(> #root) :is(.nm-Card, .post-card, .profile-card, .large-community-card, .people-card,
+  .profile-about, .profile-info-card, .nm-community-card, .nm-page-card) {
+  border-radius: var(--nm-card-default-radius);
+}
+:root body:has(> #root) .nm-Card,
+:root body:has(> #root) :is(.nm-Card[data-nm-card='default'], .post-card, .people-card, .topic-card, .profile-about, .profile-info-card, .managed-profile-list article) {
+  padding: var(--nm-card-default-padding);
+  gap: var(--nm-card-default-gap);
+}
+:root body:has(> #root) .post-card { margin-bottom: var(--nm-card-default-section); }
+:root body:has(> #root) .nm-card-body { padding: var(--nm-card-default-padding); }
+:root body:has(> #root) .nm-card-body--overlap { padding-top: 0; }
+:root body:has(> #root) :is(.nm-Card[data-nm-card='compact'], .nm-search-popup, .post-menu, .person-menu, .chat-options-menu) {
+  padding: var(--nm-card-compact-padding);
+  border-radius: var(--nm-card-compact-radius);
+  gap: var(--nm-card-compact-gap);
+}
+:root body:has(> #root) :is(.nm-Card[data-nm-card='large'], .nm-panel, .setting-card, .settings-group, .security-card, .auth-card) {
+  padding: var(--nm-card-large-padding);
+  border-radius: var(--nm-card-large-radius);
+  gap: var(--nm-card-large-gap);
+}
+:root body:has(> #root) .settings-detail-group { padding: 0; }
+:root body:has(> #root) .settings-detail-group > :is(summary, div) { padding: var(--nm-card-large-padding); }
+:root body:has(> #root) .settings-detail-group > summary strong {
+  font-size: var(--nm-heading-xs); line-height: var(--nm-heading-xs-line); font-weight: var(--font-weight-semibold);
+}
+:root body:has(> #root) .settings-content > .setting-card { margin-bottom: var(--nm-card-large-section); }
+:root body:has(> #root) .nm-card-stack { display: grid; gap: var(--nm-card-default-section); }
+:root body:has(> #root) .nm-card-stack--compact { gap: var(--nm-card-compact-section); }
+:root body:has(> #root) .nm-card-stack--large { gap: var(--nm-card-large-section); }
+
+/* Shell and content contracts are separate; multi-column pages never inherit
+   the single-column/form cap. Header layout is owned by header.css. */
+:root body:has(> #root) .app {
+  --global-header-height: var(--nm-header-height);
+  --global-header-top: 0px;
+  padding-inline: max(var(--nm-page-gutter), calc((100% - var(--nm-shell-max)) / 2));
+  padding-top: calc(var(--global-header-top) + var(--global-header-height) + var(--nm-page-top-spacing));
+  padding-bottom: calc(var(--nm-page-bottom-spacing) + var(--nm-fixed-footer-clearance));
+}
+:root body:has(> #root) :is(.nm-Page, .page-grid) {
+  width: 100%; min-width: 0; max-width: var(--nm-shell-max); margin-inline: auto; padding-inline: 0; padding-block: 0;
+}
+:root body:has(> #root) :is(.nm-Page[data-nm-layout='single'], .narrow-page, .completion-panel, .nm-single-page) { max-width: var(--nm-content-max); margin-inline: auto; }
+:root body:has(> #root) :is(.discover-page, .people-page, .communities-page, .creator-dashboard-page, .dashboard-page, .settings-system, .nm-pages) { max-width: none; width: 100%; }
+:root body:has(> #root) .product-page { padding-block: 0; }
+:root body:has(> #root) .cover-image-container { width: 100%; max-width: 100%; min-width: 0; }
+:root body:has(> #root) .product-page:not(.discover-page, .people-page, .communities-page, .profile-page, .dashboard-page, .creator-dashboard-page) { max-width: var(--nm-content-max); }
+:root body:has(> #root) :is(.auth-shell, .auth-welcome, .auth-split-shell) { padding-inline: var(--nm-page-gutter); }
+:root body:has(> #root) .auth-shell > main { padding-block: var(--nm-page-top-spacing) var(--nm-page-bottom-spacing); flex: 0 0 auto; align-items: start; }
+:root body:has(> #root) .auth-welcome > main { flex: 0 0 auto; align-items: start; }
+:root body:has(> #root) .auth-split-shell { max-width: var(--nm-shell-max); margin-inline: auto; align-items: start; }
+:root body:has(> #root) .auth-form-panel { padding: var(--nm-page-top-spacing) 0; justify-content: flex-start; min-height: 0; }
+:root body:has(> #root) .auth-form-panel-inner { max-width: var(--nm-form-max); width: 100%; margin-block: 0; }
+:root body:has(> #root) .auth-form-panel .auth-card { padding: var(--nm-form-padding); }
+:root body:has(> #root) .auth-form-panel > footer { margin-top: var(--space-12); }
+:root body:has(> #root) .onboarding-panel { max-width: var(--nm-shell-max); width: 100%; }
+:root body:has(> #root) .onboarding-progress { left: var(--nm-page-gutter); right: var(--nm-page-gutter); }
+
+/* Interactive metrics without painting rows, labels, chips or toggle tracks. */
+:root body:has(> #root) :is(.mobile-nav > button, .settings-system > aside nav > button) {
+  --nm-control-min-height: var(--nm-navigation-height);
+  min-height: var(--nm-control-min-height);
+}
+:root body:has(> #root) .mobile-nav > button {
+  height: var(--nm-navigation-height); padding-block: 0; gap: var(--space-2);
+  font-size: var(--nm-text-xs); line-height: var(--nm-text-xs-line);
+}
+:root body:has(> #root) :is(.feed-select, .nm-text-selector, [aria-haspopup='listbox']:not(.nm-Input)) { min-height: var(--nm-dropdown-height); }
+:root body:has(> #root) :is(.header-icon-button, .nm-icon-button) { width: var(--nm-button-md-height); height: var(--nm-button-md-height); padding: 0; }
+:root body:has(> #root) :is(.page-tabs, .community-tabs, .creator-management-tabs, [role='tablist']) > button {
+  --nm-control-min-height: var(--nm-tabs-height);
+  min-height: var(--nm-control-min-height);
+}
+:root body:has(> #root) :is(.nm-search-popup [role='option'], .post-menu > button, .chat-options-menu > button,
+  .person-menu > button, .feed-menu > button, :is(.header-essential-menu, .profile-settings-grid) [role='menuitem']) { min-height: var(--nm-menu-item-height); }
+:root body:has(> #root) :is(.nm-search-popup [role='option'], .post-menu > button, .chat-options-menu > button,
+  .person-menu > button, .feed-menu > button, .community-filter-menu > button, .message-attachment-menu > button,
+  [role='menuitem']:not(.header-menu-card)):not(:hover):not(:active):not([aria-selected='true']):not(.selected) {
+  background: transparent;
+}
+:root body:has(> #root) :is(.nm-pagination button, [aria-label='Pagination'] button) { min-height: var(--nm-pagination-height); }
+:root body:has(> #root) :is(input[type='checkbox'], input[type='radio']):not(.switch input, .auth-switch-control input, .settings-switch input) {
+  width: var(--nm-checkbox-size); height: var(--nm-checkbox-size); flex-shrink: 0;
+}
+:root body:has(> #root) [role='tooltip'] { padding: var(--space-4) var(--space-6); }
+:root body:has(> #root) .nm-badge { padding: var(--space-2) var(--space-4); }
+:root body:has(> #root) .nm-chip:not(.nm-topic-chip) { min-height: var(--nm-chip-height); }
+:root body:has(> #root) .nm-tag { min-height: var(--nm-tag-height); }
+:root body:has(> #root) .nm-topic-chip-group { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+:root body:has(> #root) :is(.nm-badge, .post-meta > b, .managed-profile-state, .campaign-status, .profile-account-header > b) {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--nm-text-xs); line-height: var(--nm-text-xs-line);
+}
+:root body:has(> #root) :is(.nm-form-layout, .nm-Form, .nm-form-sections) h1 {
+  font-size: var(--nm-heading-md); line-height: var(--nm-heading-md-line); margin-bottom: var(--nm-form-title-gap);
+}
+:root body:has(> #root) :is(.nm-form-layout, .nm-Form, .nm-form-sections) h1 + p {
+  font-size: var(--nm-text-sm); line-height: var(--nm-text-sm-line); margin-bottom: var(--nm-form-subtitle-gap);
+}
+:root body:has(> #root) .nm-icon[data-icon-size='12'] { width: var(--nm-icon-xs); height: var(--nm-icon-xs); }
+:root body:has(> #root) .nm-icon[data-icon-size='16'] { width: var(--nm-icon-sm); height: var(--nm-icon-sm); }
+:root body:has(> #root) .nm-icon[data-icon-size='20'] { width: var(--nm-icon-md); height: var(--nm-icon-md); }
+:root body:has(> #root) .nm-icon[data-icon-size='24'] { width: var(--nm-icon-lg); height: var(--nm-icon-lg); }
+:root body:has(> #root) .nm-icon[data-icon-size='32'] { width: var(--nm-icon-xl); height: var(--nm-icon-xl); }
+:root body:has(> #root) :is(.nm-form-layout, .nm-Form, .auth-card) h2 {
+  font-size: var(--nm-heading-xs); line-height: var(--nm-heading-xs-line); margin-bottom: var(--space-8);
+}
+:root body:has(> #root) :is(.nm-form-layout, .nm-Form, .auth-card) h3 {
+  font-size: var(--nm-text-md); line-height: var(--nm-text-md-line); margin-bottom: var(--space-6);
+}
+
+@media (width < 768px) {
+  :root body:has(> #root) :is(.field-row, .nm-field-grid) { grid-template-columns: minmax(0, var(--nm-field-max)); }
+  :root body:has(> #root) .settings-system { grid-template-columns: minmax(0, 1fr); }
+  :root body:has(> #root) .settings-system > aside { position: static; }
+}
+@media (width < 600px) {
+  :root body:has(> #root) .app {
+    --global-header-height: var(--nm-mobile-header-height);
+    --global-header-top: calc(28px + env(safe-area-inset-top, 0px));
+  }
+  :root body:has(> #root) :is(.profile-menu, .profile-account-menu, .header-essential-menu) {
+    top: calc(var(--global-header-top) + var(--global-header-height));
+  }
+  :root body:has(> #root) .nm-Button { min-height: max(var(--nm-touch-target), var(--nm-button-height)); }
+  :root body:has(> #root) .nm-Button:is([data-nm-button-size='icon'], [data-nm-button-size='icon-lg']) { width: max(var(--nm-touch-target), var(--nm-button-height)); }
+  :root body:has(> #root) :is(.header-icon-button, .nm-search-clear, .more-button) {
+    min-height: var(--nm-touch-target); min-width: var(--nm-touch-target);
+  }
+  :root body:has(> #root) .auth-field > div > button {
+    width: var(--nm-touch-target); height: var(--nm-touch-target); top: var(--space-1);
+  }
+  :root body:has(> #root) .auth-split-shell { padding-block: var(--nm-page-gutter); }
+  :root body:has(> #root) .auth-form-panel { padding-block: 0; }
+  :root body:has(> #root) button:not(
+    .nm-Button, [role='switch'], .switch, .settings-switch, .nm-topic-chip,
+    .post-topic-labels button, .create-topic-chips > button,
+    .create-suggested-topics button, .suggested-topic-list button,
+    .preference-management-group .preference-chip-list > button,
+    .nm-search-tags > span > button
+  ) {
+    min-height: max(var(--nm-touch-target), var(--nm-control-min-height, 0px));
+    min-width: var(--nm-touch-target);
+  }
+  :root body:has(> #root) :is(.auth-checkbox, .form-options label, label:has(> input[type='radio'])) {
+    min-height: var(--nm-touch-target);
+  }
+  /* Compact Topic Chips retain the approved visual geometry. Their separate
+     hit area supplies the touch target without repainting or enlarging chips. */
+  :root body:has(> #root) :is(.nm-topic-chip-group, .create-topic-chips, .create-suggested-topics, .suggested-topic-list) { gap: var(--space-8); }
+  :root body:has(> #root) :is(.nm-topic-chip:is(button), .create-topic-chips > button, .create-suggested-topics button, .suggested-topic-list button) { position: relative; }
+  :root body:has(> #root) :is(.nm-topic-chip:is(button), .create-topic-chips > button, .create-suggested-topics button, .suggested-topic-list button)::after {
+    content: ''; position: absolute; min-height: var(--nm-touch-target); min-width: var(--nm-touch-target);
+    width: 100%; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root body:has(> #root) .nm-Input { transition: none; } }
+@media (forced-colors: active) {
+  :root body:has(> #root) .nm-Input { border-color: CanvasText; }
+  :root body:has(> #root) .nm-Input:focus { outline: var(--stroke-default) solid Highlight; }
+}

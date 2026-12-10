@@ -1,0 +1,27 @@
+/* Mini Profile Icon: all identities share the same explicit V1.0 size table.
+   Large profile photography and covers never receive these selectors. */
+:where(body:has(> #root)) .mini-profile-icon[data-mini-profile-icon] {
+  --nm-avatar-size: var(--nm-avatar-md);
+  --nm-avatar-radius: var(--nm-avatar-md-radius);
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 var(--nm-avatar-size);
+  width: var(--nm-avatar-size);
+  height: var(--nm-avatar-size);
+  min-width: var(--nm-avatar-size);
+  min-height: var(--nm-avatar-size);
+  max-width: var(--nm-avatar-size);
+  max-height: var(--nm-avatar-size);
+  border-radius: var(--nm-avatar-radius);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.mini-profile-icon[data-avatar-size='xs'] { --nm-avatar-size: var(--nm-avatar-xs); --nm-avatar-radius: var(--nm-avatar-xs-radius); }
+.mini-profile-icon[data-avatar-size='sm'] { --nm-avatar-size: var(--nm-avatar-sm); --nm-avatar-radius: var(--nm-avatar-sm-radius); }
+.mini-profile-icon[data-avatar-size='md'] { --nm-avatar-size: var(--nm-avatar-md); --nm-avatar-radius: var(--nm-avatar-md-radius); }
+.mini-profile-icon[data-avatar-size='lg'] { --nm-avatar-size: var(--nm-avatar-lg); --nm-avatar-radius: var(--nm-avatar-lg-radius); }
+.mini-profile-icon[data-avatar-size='xl'] { --nm-avatar-size: var(--nm-avatar-xl); --nm-avatar-radius: var(--nm-avatar-xl-radius); }
+.mini-profile-icon[data-avatar-size='2xl'] { --nm-avatar-size: var(--nm-avatar-2xl); --nm-avatar-radius: var(--nm-avatar-2xl-radius); }
+:where(body:has(> #root)) .mini-profile-icon[data-avatar-shape='circle'] { border-radius: 50%; }
+.mini-profile-icon > img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }

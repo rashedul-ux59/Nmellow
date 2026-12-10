@@ -1,0 +1,932 @@
+status: exited
+stdout file: /tmp/figaro-fa057058f2d9c9b5/runtime/tool-output/5165/bash/1/stdout (51554 bytes)
+stderr file: /tmp/figaro-fa057058f2d9c9b5/runtime/tool-output/5165/bash/1/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+import 'server-only'
+import type { Profile } from '@/payload-types'
+import { appAuth } from '@/lib/app-auth'
+import {
+  audienceOptions, createEntry, educationFields, emptyDetail, emptyImage, linkFields,
+  personalFields, relationId, workFields, type Audience, type CropPosition, type Detail,
+  type DetailDefinition, type DetailEntry, type DetailMap, type EditableProfile, type ImageDraft,
+} from './model'
+
+export class ProfileInputError extends Error {
+  constructor(public fieldErrors: Record<string, string>, public status = 400) {
+    super(Object.values(fieldErrors)[0] || 'Please check your changes.')
+  }
+}
+
+export function privateJson(data: unknown, status = 200) {
+  return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } })
+}
+
+export function checkMutationOrigin(request: Request) {
+  const origin = request.headers.get('origin')
+  const allowed = new Set<string>()
+  for (const candidate of [process.env.NEXT_PUBLIC_SITE_URL, process.env.FIGMA_PUBLIC_URL]) {
+    if (candidate) { try { allowed.add(new URL(candidate).origin) } catch {} }
+  }
+  if (process.env.NODE_ENV !== 'production') {
+    allowed.add('http://localhost:3000')
+    allowed.add('http://127.0.0.1:3000')
+  }
+  if (!origin || !allowed.has(origin)) throw new ProfileInputError({ form: 'This request could not be verified. Refresh the page and try again.' }, 403)
+}
+
+export async function requireProfileUser() {
+  const user = await appAuth.currentUser()
+  if (!user) throw new ProfileInputError({ auth: 'Sign in to your account to save these changes securely.' }, 401)
+  return user
+}
+
+export function profileFailure(error: unknown) {
+  if (error instanceof ProfileInputError) return privateJson({ message: error.message, fieldErrors: error.fieldErrors }, error.status)
+  if (error && typeof error === 'object' && 'name' in error && error.name === 'ValidationError') {
+    const errors = 'data' in error && error.data && typeof error.data === 'object' && 'errors' in error.data && Array.isArray(error.data.errors) ? error.data.errors : []
+    const fields: Record<string, string> = {}
+    for (const item of errors) {
+      if (item && typeof item.path === 'string') fields[item.path.replace(/^details\./, '')] = typeof item.message === 'string' ? item.message : 'Check this value.'
+    }
+    return privateJson({ message: 'Please check the highlighted details. Your changes have not been saved.', fieldErrors: fields }, 400)
+  }
+  return privateJson({ message: 'We couldn’t save these changes. Your draft is still here; please try again.', fieldErrors: { form: 'Please try again in a moment.' } }, 500)
+}
+
+type UnknownRecord = Record<string, unknown>
+const object = (value: unknown): UnknownRecord => value && typeof value === 'object' && !Array.isArray(value) ? value as UnknownRecord : {}
+
+function cleanDetail(value: unknown, definition: DetailDefinition, path: string, errors: Record<string, string>): Detail {
+  const raw = object(value)
+  const audience = typeof raw.audience === 'string' && audienceOptions.some(option => option.value === raw.audience) ? raw.audience as Audience : definition.private ? 'only-me' : 'everyone'
+  if (raw.audience !== undefined && !audienceOptions.some(option => option.value === raw.audience)) errors[path] = 'Choose a valid audience.'
+  let result: string | string[] | null = ''
+  if (definition.kind === 'tags' || definition.kind === 'languages') {
+    if (raw.value !== undefined && !Array.isArray(raw.value)) errors[path] = 'Add each item separately.'
+    const values = Array.isArray(raw.value) ? raw.value : []
+    if (values.length > 50 || values.some(item => typeof item !== 'string' || item.length > 300)) errors[path] = 'Use up to 50 items, each under 300 characters.'
+    result = [...new Set(values.filter((item): item is string => typeof item === 'string').map(item => item.trim()).filter(Boolean))].slice(0, 50)
+  } else {
+    if (raw.value !== null && raw.value !== undefined && typeof raw.value !== 'string') errors[path] = 'Enter a text value.'
+    result = typeof raw.value === 'string' ? raw.value.trim() : ''
+    if (result.length > (definition.maxLength || 2000)) errors[path] = `Use no more than ${definition.maxLength || 2000} characters.`
+    if (definition.kind === 'email' && result && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result)) errors[path] = 'Enter a valid contact email.'
+    if (definition.kind === 'url' && result) {
+      try {
+        const parsed = new URL(/^[a-z]+:/i.test(result) ? result : `https://${result}`)
+        if (!['https:', 'http:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) throw new Error()
+        result = parsed.href
+      } catch { errors[path] = 'Enter a valid website address.' }
+    }
+    if (definition.kind === 'date') {
+      if (!result) result = null
+      else {
+        const day = result.slice(0, 10)
+        const date = new Date(`${day}T00:00:00.000Z`)
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day || date.getTime() > Date.now()) errors[path] = 'Choose a valid date in the past.'
+        else result = date.toISOString()
+      }
+    }
+  }
+  const custom = Array.isArray(raw.customAudience) ? raw.customAudience : []
+  if (custom.length > 100 || custom.some(value => !relationId(value))) errors[path] = 'Choose valid people for this audience.'
+  return { value: result, audience, customAudience: custom.map(relationId).filter((id): id is string => Boolean(id)).slice(0, 100) }
+}
+
+function cleanFields(value: unknown, definitions: DetailDefinition[], prefix: string, errors: Record<string, string>): DetailMap {
+  const raw = object(value)
+  for (const key of Object.keys(raw)) if (!definitions.some(definition => definition.key === key)) errors[`${prefix}${key}`] = 'This field is not supported.'
+  return Object.fromEntries(definitions.map(definition => [definition.key, cleanDetail(raw[definition.key], definition, `${prefix}${definition.key}`, errors)]))
+}
+
+function cleanEntries(value: unknown, definitions: DetailDefinition[], prefix: string, errors: Record<string, string>) {
+  if (value !== undefined && !Array.isArray(value)) errors[prefix] = 'Check these entries.'
+  const entries = Array.isArray(value) ? value : []
+  if (entries.length > 20) errors[prefix] = 'Use no more than 20 entries.'
+  return entries.slice(0, 20).map((entry, index) => {
+    const raw = object(entry)
+    return { ...(typeof raw.id === 'string' && raw.id.length < 160 ? { id: raw.id } : {}), fields: cleanFields(raw.fields, definitions, `${prefix}.${index}.`, errors) }
+  })
+}
+
+function cleanImage(value: unknown, name: string, errors: Record<string, string>) {
+  const raw = object(value)
+  const detail = cleanDetail({ ...raw, value: '' }, { key: name, label: name, kind: 'text', placeholder: '' }, name, errors)
+  const crop = object(raw.crop)
+  const position: CropPosition = { x: 50, y: 50, zoom: 1, rotation: 0 }
+  for (const key of ['x', 'y', 'zoom'] as const) {
+    const min = key === 'zoom' ? 1 : 0
+    const max = key === 'zoom' ? 3 : 100
+    if (crop[key] !== undefined && (typeof crop[key] !== 'number' || !Number.isFinite(crop[key]) || crop[key] < min || crop[key] > max)) errors[name] = 'Check the image crop.'
+    else if (typeof crop[key] === 'number') position[key] = crop[key]
+  }
+  if (crop.rotation !== undefined && ![0, 90, 180, 270].includes(Number(crop.rotation))) errors[name] = 'Choose a valid image rotation.'
+  else if (typeof crop.rotation === 'number') position.rotation = crop.rotation as CropPosition['rotation']
+  for (const key of ['mediaId', 'sourceId']) if (raw[key] != null && !relationId(raw[key])) errors[name] = 'Choose a valid uploaded image.'
+  return { value: relationId(raw.mediaId), audience: detail.audience, customAudience: detail.customAudience, source: relationId(raw.sourceId), crop: position }
+}
+
+export function validateProfileInput(value: unknown) {
+  const raw = object(value)
+  const errors: Record<string, string> = {}
+  const allowed = ['cloudId', 'legacyId', 'kind', 'displayName', 'username', 'category', 'fields', 'work', 'education', 'otherLinks', 'photo', 'cover', 'updatedAt']
+  if (Object.keys(raw).some(key => !allowed.includes(key))) errors.form = 'An unsupported profile field was submitted.'
+  const displayName = typeof raw.displayName === 'string' ? raw.displayName.trim() : ''
+  const username = typeof raw.username === 'string' ? raw.username.trim().toLowerCase() : ''
+  if (!displayName || displayName.length > 80) errors.displayName = 'Enter a display name of up to 80 characters.'
+  if (!/^[a-z][a-z0-9._]{2,19}$/.test(username) || ['admin', 'help', 'nmellow', 'support'].includes(username)) errors.username = 'Use 3–20 characters, starting with a letter.'
+  const kind = raw.kind
+  if (!['Personal', 'Creator', 'Business'].includes(String(kind))) errors.form = 'Choose a valid profile.'
+  const legacyId = typeof raw.legacyId === 'string' ? raw.legacyId.trim() : ''
+  if (!legacyId || legacyId.length > 160) errors.form = 'This profile could not be identified.'
+  const details = cleanFields(raw.fields, personalFields, '', errors)
+  const work = cleanEntries(raw.work, workFields, 'work', errors)
+  const education = cleanEntries(raw.education, educationFields, 'education', errors)
+  const otherLinks = cleanEntries(raw.otherLinks, linkFields, 'otherLinks', errors)
+  const photo = cleanImage(raw.photo, 'photo', errors)
+  const cover = cleanImage(raw.cover, 'cover', errors)
+  if (Object.keys(errors).length) throw new ProfileInputError(errors)
+  return {
+    cloudId: relationId(raw.cloudId), updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : '',
+    data: {
+      legacyId, kind, displayName, username,
+      category: typeof raw.category === 'string' ? raw.category.trim().slice(0, 200) : '',
+      details, work, education, otherLinks,
+      photo: { value: photo.value, audience: photo.audience, customAudience: photo.customAudience },
+      cover: { value: cover.value, audience: cover.audience, customAudience: cover.customAudience },
+      photoSource: photo.source, coverSource: cover.source,
+      photoCrop: photo.crop, coverCrop: cover.crop,
+    },
+  }
+}
+
+const readDetail = (value: unknown, definition: DetailDefinition): Detail => {
+  const raw = object(value)
+  return {
+    value: typeof raw.value === 'string' || Array.isArray(raw.value) ? raw.value as string | string[] : emptyDetail(definition).value,
+    audience: audienceOptions.some(option => option.value === raw.audience) ? raw.audience as Audience : emptyDetail(definition).audience,
+    customAudience: Array.isArray(raw.customAudience) ? raw.customAudience.map(relationId).filter((id): id is string => Boolean(id)) : [],
+  }
+}
+function readEntries(value: unknown, definitions: DetailDefinition[]): DetailEntry[] {
+  return Array.isArray(value) ? value.map(entry => {
+    const raw = object(entry), fields = object(raw.fields)
+    return { id: typeof raw.id === 'string' ? raw.id : undefined, fields: Object.fromEntries(definitions.map(def => [def.key, readDetail(fields[def.key], def)])) }
+  }) : []
+}
+function readImage(value: unknown, source: unknown, position: unknown): ImageDraft {
+  const raw = object(value), image = object(raw.value), original = object(source), crop = object(position)
+  return {
+    ...emptyImage(), mediaId: relationId(raw.value), sourceId: relationId(source),
+    url: typeof image.url === 'string' ? image.url : '',
+    sourceUrl: typeof original.url === 'string' ? original.url : typeof image.url === 'string' ? image.url : '',
+    audience: audienceOptions.some(option => option.value === raw.audience) ? raw.audience as Audience : 'only-me',
+    customAudience: Array.isArray(raw.customAudience) ? raw.customAudience.map(relationId).filter((id): id is string => Boolean(id)) : [],
+    crop: { x: typeof crop.x === 'number' ? crop.x : 50, y: typeof crop.y === 'number' ? crop.y : 50, zoom: typeof crop.zoom === 'number' ? crop.zoom : 1, rotation: [0, 90, 180, 270].includes(Number(crop.rotation)) ? crop.rotation as CropPosition['rotation'] : 0 },
+  }
+}
+export function serializeProfile(doc: Profile): EditableProfile {
+  const details = object(doc.details)
+  return {
+    cloudId: doc.id, legacyId: doc.legacyId || doc.id, kind: doc.kind,
+    displayName: doc.displayName, username: doc.username, category: doc.category || '',
+    fields: Object.fromEntries(personalFields.map(def => [def.key, readDetail(details[def.key], def)])),
+    work: readEntries(doc.work, workFields), education: readEntries(doc.education, educationFields), otherLinks: readEntries(doc.otherLinks, linkFields),
+    photo: readImage(doc.photo, doc.photoSource, doc.photoCrop), cover: readImage(doc.cover, doc.coverSource, doc.coverCrop),
+    updatedAt: doc.updatedAt,
+  }
+}
+import 'server-only'
+import { cookies, headers } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { APP_SESSION_COOKIE } from './app-auth-constants'
+import { isAppUser } from '@/access/profile-access'
+
+export function createAppAuth(collection: 'users') {
+  const payload = () => getPayload({ config })
+
+  async function currentUser() {
+    const token = (await cookies()).get(APP_SESSION_COOKIE)?.value
+    if (!token) return null
+    try {
+      const { user } = await (await payload()).auth({ headers: new Headers({ Authorization: `JWT ${token}` }) })
+      return isAppUser(user) && user.collection === collection ? user : null
+    } catch { return null }
+  }
+
+  async function login(email: string, password: string, remember = true) {
+    const result = await (await payload()).login({ collection, data: { email, password }, overrideAccess: false })
+    if (!result.token || !result.user) throw new Error('Sign-in could not be completed.')
+    const incoming = await headers()
+    const secure = incoming.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production'
+    ;(await cookies()).set(APP_SESSION_COOKIE, result.token, {
+      httpOnly: true, secure, sameSite: secure ? 'none' : 'lax', path: '/',
+      ...(remember ? { maxAge: 60 * 60 * 24 * 7 } : {}),
+    })
+    return result.user
+  }
+
+  async function logout() {
+    ;(await cookies()).delete(APP_SESSION_COOKIE)
+  }
+
+  return { currentUser, login, logout, payload }
+}
+
+export const appAuth = createAppAuth('users')
+export const APP_SESSION_COOKIE = 'app-session'
+import { ProfileRequestError, profileRequest, rememberAppAccount } from '@/profile/client'
+
+export type SocialProvider = 'google' | 'apple'
+
+type AuthErrorBody = {
+  error?: string
+  message?: string
+  fieldErrors?: Record<string, string>
+}
+
+type DemoUser = {
+  email: string
+  name?: string
+  username?: string
+  provider?: SocialProvider
+}
+
+type DemoAccount = DemoUser & {
+  password: string
+}
+
+export class AuthApiError extends Error {
+  fieldErrors: Record<string, string>
+  status: number
+
+  constructor(message: string, fieldErrors: Record<string, string> = {}, status = 0) {
+    super(message)
+    this.name = 'AuthApiError'
+    this.fieldErrors = fieldErrors
+    this.status = status
+  }
+}
+
+const apiUrl = (process.env.NEXT_PUBLIC_AUTH_API_URL as string | undefined)?.replace(/\/$/, '')
+const demoSessionKey = 'nmellow:demo-session'
+const demoPendingKey = 'nmellow:demo-pending-verification'
+const demoResetKey = 'nmellow:demo-password-reset'
+const demoAccountsKey = 'nmellow:demo-accounts'
+const onboardingRequiredKey = 'nmellow:onboarding-required'
+
+export const isDemoAuth = !apiUrl
+export const demoVerificationCode = '123456'
+export const demoCredentials = {
+  email: 'demo@nmellow.com',
+  password: 'Nmellow123!',
+} as const
+
+function pause(duration = 450) {
+  return new Promise(resolve => window.setTimeout(resolve, duration))
+}
+
+async function appAuthRequest<T>(init?: RequestInit): Promise<T> {
+  try {
+    return await profileRequest<T>('/api/app-auth', init)
+  } catch (error) {
+    if (error instanceof ProfileRequestError) throw new AuthApiError(error.message, error.fields, error.status)
+    throw error
+  }
+}
+
+function readDemoValue<T>(key: string): T | null {
+  try {
+    const value = window.localStorage.getItem(key)
+    return value ? JSON.parse(value) as T : null
+  } catch {
+    return null
+  }
+}
+
+function writeDemoValue(key: string, value: unknown) {
+  window.localStorage.setItem(key, JSON.stringify(value))
+}
+
+function readDemoAccounts() {
+  return readDemoValue<DemoAccount[]>(demoAccountsKey) || []
+}
+
+async function request<T>(path: string, body: Record<string, unknown>): Promise<T> {
+  if (!apiUrl) throw new AuthApiError('Authentication is currently unavailable. Please try again later.')
+
+  let response: Response
+  try {
+    response = await fetch(`${apiUrl}${path}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new AuthApiError('We could not reach the authentication service. Check your connection and try again.')
+  }
+
+  const payload = await response.json().catch(() => ({})) as AuthErrorBody & T
+  if (!response.ok) {
+    throw new AuthApiError(
+      payload.message || payload.error || 'The authentication service could not complete this request.',
+      payload.fieldErrors,
+    )
+  }
+  return payload
+}
+
+export async function signUp(input: {
+  name: string
+  countryCode: string
+  phoneNumber: string
+  email: string
+  password: string
+}) {
+  if (!isDemoAuth) return request<{ challengeId: string }>('/auth/sign-up', input)
+  const result = await profileRequest<{ user: { id: string; email: string; name?: string } }>('/api/app-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sign-up', name: input.name, email: input.email, password: input.password, remember: true }) })
+  rememberAppAccount(result.user)
+  window.localStorage.setItem(onboardingRequiredKey, 'true')
+  return { challengeId: '', accountReady: true as const }
+}
+
+export async function signIn(email: string, password: string, remember: boolean) {
+  if (!isDemoAuth) return request<{ user: unknown }>('/auth/sign-in', { email, password, remember })
+  try {
+    const result = await appAuthRequest<{ user: { id: string; email: string; name?: string } }>({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sign-in', email, password, remember }),
+    })
+    rememberAppAccount(result.user)
+    return result
+  } catch (error) {
+    const normalizedEmail = email.toLowerCase()
+    const account = readDemoAccounts().find(item => item.email.toLowerCase() === normalizedEmail && item.password === password)
+    const defaultAccount = normalizedEmail === demoCredentials.email && password === demoCredentials.password
+    if (!(error instanceof AuthApiError) || error.status !== 401 || (!defaultAccount && !account)) throw error
+    await appAuthRequest({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sign-out' }),
+    })
+    const user = account || { email: demoCredentials.email, name: 'Alex Morgan', username: 'alexmorgan' }
+    writeDemoValue(demoSessionKey, { user, remember, createdAt: Date.now() })
+    return { user }
+  }
+}
+
+export async function getSession() {
+  try {
+    const session = await profileRequest<{ user: { id: string; email: string; name?: string } }>('/api/app-auth')
+    rememberAppAccount(session.user)
+    return { ...session, requiresOnboarding: window.localStorage.getItem(onboardingRequiredKey) === 'true' }
+  } catch { /* Existing sample sessions remain preview-only and never authorize server writes. */ }
+  if (!isDemoAuth) {
+    const session = await request<{ user: unknown }>('/auth/session', {})
+    return { ...session, requiresOnboarding: window.localStorage.getItem(onboardingRequiredKey) === 'true' }
+  }
+  await pause(180)
+  const session = readDemoValue<{ user: DemoUser; cloud?: boolean }>(demoSessionKey)
+  if (!session || session.cloud) throw new AuthApiError('No session is active.')
+  return { user: session.user, requiresOnboarding: window.localStorage.getItem(onboardingRequiredKey) === 'true' }
+}
+
+export async function signOut() {
+  await profileRequest('/api/app-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'sign-out' }) })
+  if (!isDemoAuth) return request<{ signedOut: boolean }>('/auth/sign-out', {})
+  await pause(300)
+  window.localStorage.removeItem(demoSessionKey)
+  return { signedOut: true }
+}
+
+export async function verifyEmail(challengeId: string, code: string) {
+  if (!isDemoAuth) {
+    const result = await request<{ verified: boolean }>('/auth/verify-email', { challengeId, code })
+    if (result.verified) window.localStorage.setItem(onboardingRequiredKey, 'true')
+    return result
+  }
+  await pause()
+  const pending = readDemoValue<{ challengeId: string; user: DemoUser; password: string }>(demoPendingKey)
+  if (!pending || pending.challengeId !== challengeId) throw new AuthApiError('This verification request has expired. Return to sign up and try again.')
+  if (code !== demoVerificationCode) throw new AuthApiError(`That code is incorrect. Use ${demoVerificationCode}.`)
+  const accounts = readDemoAccounts().filter(account => account.email.toLowerCase() !== pending.user.email.toLowerCase())
+  writeDemoValue(demoAccountsKey, [...accounts, { ...pending.user, password: pending.password }])
+  writeDemoValue(demoSessionKey, { user: pending.user, remember: true, createdAt: Date.now() })
+  window.localStorage.setItem(onboardingRequiredKey, 'true')
+  window.localStorage.removeItem(demoPendingKey)
+  return { verified: true }
+}
+
+export async function resendVerification(challengeId: string) {
+  if (!isDemoAuth) return request<{ sent: boolean }>('/auth/verification/resend', { challengeId })
+  await pause()
+  const pending = readDemoValue<{ challengeId: string }>(demoPendingKey)
+  if (!pending || pending.challengeId !== challengeId) throw new AuthApiError('This verification request has expired. Return to sign up and try again.')
+  return { sent: true }
+}
+
+export async function changeVerificationEmail(challengeId: string, email: string) {
+  if (!isDemoAuth) return request<{ challengeId: string }>('/auth/verification/change-email', { challengeId, email })
+  await pause()
+  const pending = readDemoValue<{ challengeId: string; user: DemoUser; password: string }>(demoPendingKey)
+  if (!pending || pending.challengeId !== challengeId) throw new AuthApiError('This verification request has expired. Return to sign up and try again.')
+  const nextChallengeId = `demo-${Date.now()}`
+  writeDemoValue(demoPendingKey, { challengeId: nextChallengeId, user: { ...pending.user, email }, password: pending.password })
+  return { challengeId: nextChallengeId }
+}
+
+export async function requestPasswordReset(email: string) {
+  if (!isDemoAuth) return request<{ resetToken?: string }>('/auth/password/forgot', { email })
+  await pause()
+  const resetToken = `demo-reset-${Date.now()}`
+  writeDemoValue(demoResetKey, { email, resetToken })
+  return { resetToken }
+}
+
+export async function resetPassword(resetToken: string, password: string) {
+  if (!isDemoAuth) return request<{ reset: boolean }>('/auth/password/reset', { resetToken, password })
+  await pause()
+  const pending = readDemoValue<{ resetToken: string }>(demoResetKey)
+  if (!pending || pending.resetToken !== resetToken) throw new AuthApiError('This password reset has expired. Request a new one.')
+  const reset = readDemoValue<{ email: string; resetToken: string }>(demoResetKey)
+  if (reset) {
+    const accounts = readDemoAccounts()
+    const accountIndex = accounts.findIndex(account => account.email.toLowerCase() === reset.email.toLowerCase())
+    if (accountIndex >= 0) {
+      accounts[accountIndex] = { ...accounts[accountIndex], password }
+    } else if (reset.email.toLowerCase() === demoCredentials.email) {
+      accounts.push({ email: demoCredentials.email, name: 'Alex Morgan', username: 'alexmorgan', password })
+    }
+    writeDemoValue(demoAccountsKey, accounts)
+  }
+  window.localStorage.removeItem(demoResetKey)
+  return { reset: true }
+}
+
+export async function startSocialAuth(provider: SocialProvider, mode: 'sign-in' | 'sign-up') {
+  if (isDemoAuth) {
+    await pause()
+    const user = { email: `${provider}@nmellow.com`, name: `${provider === 'google' ? 'Google' : 'Apple'} User`, provider }
+    writeDemoValue(demoSessionKey, { user, remember: true, createdAt: Date.now() })
+    if (mode === 'sign-up') window.localStorage.setItem(onboardingRequiredKey, 'true')
+    return { demo: true as const }
+  }
+  const redirectUri = `${window.location.origin}${window.location.pathname}?auth=success`
+  window.sessionStorage.setItem('nmellow:oauth-mode', mode)
+  const url = new URL(`${apiUrl}/auth/oauth/${provider}`)
+  url.searchParams.set('mode', mode)
+  url.searchParams.set('redirect_uri', redirectUri)
+  window.location.assign(url)
+  return { demo: false as const }
+}
+
+export async function checkUsernameAvailability(username: string, excludeProfileId?: string) {
+  if (isDemoAuth) return profileRequest<{ available: boolean }>(`/api/profile?username=${encodeURIComponent(username)}&exclude=${encodeURIComponent(excludeProfileId || '')}`)
+  return request<{ available: boolean }>('/profiles/username-availability', { username, excludeProfileId })
+}
+
+export function markPersonalProfileComplete() {
+  window.localStorage.removeItem(onboardingRequiredKey)
+}
+
+export function requirePersonalProfileSetup() {
+  window.localStorage.setItem(onboardingRequiredKey
+
+[truncated: omitted lines 492-497 (423 bytes, bytes 25566-25988)]
+
+
+}
+import type { CollectionConfig } from 'payload'
+import { isAppUser } from '@/access/profile-access'
+
+export const Users: CollectionConfig = {
+  slug: 'users',
+  auth: { tokenExpiration: 60 * 60 * 24 * 7, maxLoginAttempts: 8, lockTime: 10 * 60 * 1000 },
+  admin: { useAsTitle: 'name' },
+  access: {
+    admin: () => false,
+    create: () => true,
+    read: ({ req }) => isAppUser(req.user) ? { id: { equals: req.user.id } } : false,
+    update: ({ req }) => isAppUser(req.user) ? { id: { equals: req.user.id } } : false,
+    delete: () => false,
+  },
+  fields: [
+    { name: 'name', type: 'text', maxLength: 80 },
+    { name: 'email', type: 'email', required: true, access: { read: ({ req, doc }) => isAppUser(req.user) && req.user.id === doc?.id } },
+  ],
+}
+import path from 'path'
+import { buildFigmaConfig } from '@payloadcms/figma'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { en as adminLanguage } from '@payloadcms/translations/languages/en'
+import { fileURLToPath } from 'url'
+import { Admins } from './collections/Admins'
+import { Media } from './collections/Media'
+import { Folders } from './collections/Folders'
+import { Tags } from './collections/Tags'
+import { Posts } from './collections/Posts'
+import { Users } from './collections/Users'
+import { Profiles } from './collections/Profiles'
+import { ProfileRelationships } from './collections/ProfileRelationships'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildFigmaConfig({
+  admin: {
+    user: Admins.slug,
+    constrainWidth: true,
+    dashboard: {
+      widgets: [],
+      defaultLayout: [
+        { widgetSlug: 'activity', width: 'full' },
+        { widgetSlug: 'collections', width: 'full' },
+      ],
+    },
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+  },
+  i18n: {
+    fallbackLanguage: 'en',
+    supportedLanguages: { 'en': adminLanguage },
+  },
+  collections: [Admins, Media, Folders, Tags, Posts, Users, Profiles, ProfileRelationships],
+  localization: {
+    locales: [{ code: 'en', label: 'English' }],
+    fallback: true,
+    defaultLocale: 'en',
+  },
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  plugins: [mcpPlugin({})],
+  figma: {},
+})
+src/app/(frontend)/api/app-auth/route.ts
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+
+const makePublicPreviewOrigin = (() => {
+  const publicURL = process.env.FIGMA_PUBLIC_URL
+  if (!publicURL) return undefined
+
+  try {
+    // Next.js expects host[:port] entries rather than full URL origins.
+    return new URL(publicURL).host
+  } catch {
+    return undefined
+  }
+})()
+
+const nextConfig: NextConfig = {
+  output: 'standalone',
+  images: {
+    loader: 'custom',
+    loaderFile: './figma-image-loader.ts',
+  },
+  // Don't block publishing or preview deploys on errors if the emitted JS is valid
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  // `next dev` serves the Make preview at a per-sandbox cross-origin host. Next
+  // blocks its dev resources (`/_next/*`, HMR WebSocket, internal endpoints)
+  // unless the origin is listed here, and a blocked HMR socket stalls Turbopack
+  // so the Payload `/admin` panel renders blank in the preview iframe.
+  // Dev-only - ignored by `next build`.
+  //
+  allowedDevOrigins: makePublicPreviewOrigin ? [makePublicPreviewOrigin] : [],
+  // Prerender source maps add ~100 MB per static build worker
+  enablePrerenderSourceMaps: false,
+  experimental: {
+    agentUpgrade: 'security',
+    // Caps static build workers (~250-380 MB each) to lower `next build` peak memory
+    cpus: 2,
+    // Payload Admin uses Next Server Actions. In the Make preview proxy, the
+    // browser origin is the public sandbox host while `x-forwarded-host` points
+    // at the local dev server. Allow only that exact platform-provisioned host.
+    serverActions: {
+      allowedOrigins: makePublicPreviewOrigin ? [makePublicPreviewOrigin] : [],
+    },
+  },
+  env: {
+    NEXT_PUBLIC_SITE_URL: process.env.FIGMA_PUBLIC_URL || 'http://localhost:3000',
+    // NOTE: Do not add FIGMA_OAUTH_CLIENT_SECRET, FIGMA_CONTENT_API_ACCESS_KEY,
+    // or any other credential here. Values placed in `env` are inlined into
+    // the JavaScript bundle by Next.js at build time and become readable by
+    // anyone who can load the app's client assets. Server-side code
+    // (payload.config.ts, route handlers, server components) can still read
+    // these values from `process.env.*` without declaring them here. Only
+    // public, non-secret values that explicitly need to be available in
+    // browser code should be added - and those should use the `NEXT_PUBLIC_*`
+    // naming convention.
+    FIGMA_CONTENT_API_CONTENT_SYSTEM_ID: process.env.FIGMA_CONTENT_API_CONTENT_SYSTEM_ID,
+    FIGMA_CONTENT_API_URL: process.env.FIGMA_CONTENT_API_URL,
+    FIGMA_OAUTH_CLIENT_ID: process.env.FIGMA_OAUTH_CLIENT_ID,
+  },
+}
+
+export default withPayload(nextConfig, { devBundleServerPackages: false })
+search.test.mjs
+import { AssetImage } from './AssetImage'
+import { SearchBox } from './SearchBox'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Icon } from './icons'
+const logo = '/nmellow/images/Logo_For_Light.png'
+const logoForDark = '/nmellow/images/Logo_For_Dark.png'
+const brandIcon = '/nmellow/images/Icon_For_Light.png'
+import { ProfileEditor } from './ProfileEditor'
+import { loadProfiles, profileInitials, saveProfiles, type ProfileKind, type UserProfile } from './profileStore'
+import {
+  AuthApiError,
+  changeVerificationEmail,
+  demoCredentials,
+  demoVerificationCode,
+  getSession,
+  isDemoAuth,
+  markPersonalProfileComplete,
+  requestPasswordReset,
+  requirePersonalProfileSetup,
+  resendVerification,
+  resetPassword,
+  signIn,
+  signUp,
+  startSocialAuth,
+  verifyEmail,
+  type SocialProvider,
+} from './authClient'
+
+const authImage = 'https://images.unsplash.com/photo-1635314078844-055a9041c781?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=88&w=1800'
+
+type Screen =
+  | 'welcome' | 'signup' | 'verify' | 'verified' | 'signin' | 'forgot' | 'email-sent'
+  | 'reset' | 'reset-success' | 'profile' | 'grow-presence' | 'optional-profile' | 'interests' | 'follow'
+  | 'safe-viewing' | 'notifications' | 'complete'
+type Tone = 'navy' | 'teal' | 'clay' | 'plum' | 'gold'
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const phonePattern = /^\d{6,14}$/
+
+function apiError(error: unknown, fallback: string) {
+  return error instanceof AuthApiError ? error : new AuthApiError(fallback)
+}
+
+function Avatar({ initials, tone = 'navy', large = false }: { initials: string; tone?: Tone; large?: boolean }) {
+  return <span className={`auth-avatar ${tone} ${large ? 'large' : ''}`}>{initials}</span>
+}
+
+function AuthButton({ children, onClick, variant = 'primary', type = 'button', disabled = false, loading = false }: {
+  children: ReactNode; onClick?: () => void; variant?: 'primary' | 'secondary' | 'ghost'; type?: 'button' | 'submit'; disabled?: boolean; loading?: boolean
+}) {
+  return <button className={`auth-button ${variant}`} onClick={onClick} type={type} disabled={disabled || loading}>{loading && <Icon name="spinner" size={13} state="inactive" tone="inherit" className="button-spinner" />}{children}</button>
+}
+
+function TextField({ label, value, onChange, placeholder, type = 'text', error, success, hint, autoComplete, readOnly = false }: {
+  label: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string; error?: string; success?: string; hint?: string; autoComplete?: string; readOnly?: boolean
+}) {
+  const [visible, setVisible] = useState(false)
+  const password = type === 'password'
+  return <label className={`auth-field ${error ? 'invalid' : ''} ${success ? 'valid' : ''}`}>
+    <span>{label}</span>
+    <div><input type={password && visible ? 'text' : type} value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} autoComplete={autoComplete} aria-invalid={!!error} readOnly={readOnly} />{password && <button type="button" aria-pressed={visible} aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}><Icon name={visible ? 'eyeOff' : 'eye'} size={17} /></button>}{success && !password && <i><Icon name="check" size={13} /></i>}</div>
+    {(error || success || hint) && <small className={error ? 'error' : success ? 'success' : ''}>{error || success || hint}</small>}
+  </label>
+}
+
+function AuthShell({ children, step, total = 7, onBack, compact = false }: { children: ReactNode; step?: number; total?: number; onBack?: () => void; compact?: boolean }) {
+  return <div className={`auth-shell ${compact ? 'compact' : ''}`}>
+    <header className="auth-topbar"><AssetImage src={logo} alt="nmellow" /><span>Connect. Think. Share.</span>{onBack && <button onClick={onBack}><Icon name="chevronLeft" size={16} />Back</button>}</header>
+    {step && <div className="onboarding-progress" aria-label={`Step ${step} of ${total}`}><span style={{ width: `${(step / total) * 100}%` }} /></div>}
+    <main>{children}</main>
+    <footer><span>© 2025 nmellow</span><nav><button disabled title="About page is not included">About</button><button disabled title="Privacy page is not included">Privacy</button><button disabled title="Terms page is not included">Terms</button><button disabled title="Help page is not included">Help</button></nav></footer>
+  </div>
+}
+
+function AuthCard({ eyebrow, title, subtitle, children, wide = false }: { eyebrow?: string; title: string; subtitle?: string; children: ReactNode; wide?: boolean }) {
+  return <section className={`auth-card ${wide ? 'wide' : ''}`}>{eyebrow && <span className="auth-eyebrow">{eyebrow}</span>}<h1>{title}</h1>{subtitle && <p className="auth-subtitle">{subtitle}</p>}{children}</section>
+}
+
+function SplitAuthShell({ children }: { children: ReactNode }) {
+  return <div className="auth-split-shell">
+    <aside className="auth-image-panel" style={{ backgroundImage: `url(${authImage})` }}>
+      <div className="auth-image-shade" />
+      <AssetImage src={logoForDark} alt="nmellow" loading="eager" />
+      <h1>Your space.<br />Your people.</h1>
+    </aside>
+    <main className="auth-form-panel">
+      <AssetImage className="auth-mobile-logo" src={logo} alt="nmellow" />
+      <div className="auth-form-panel-inner">{children}</div>
+      <footer><button disabled title="Privacy page is not included">Privacy</button><span>·</span><button disabled title="Terms page is not included">Terms</button><span>·</span><button disabled title="Help page is not included">Help</button></footer>
+    </main>
+  </div>
+}
+
+function Welcome({ go, onAuthenticated }: { go: (screen: Screen) => void; onAuthenticated: () => void }) {
+  return <div className="auth-welcome">
+    <header><AssetImage src={logo} alt="nmellow" /><nav><button disabled title="About page is not included">About</button><button disabled title="Safety page is not included">Safety</button><button disabled title="Help page is not included">Help</button></nav></header>
+    <main>
+      <section className="welcome-story">
+        <span>THOUGHTFUL SOCIAL, BY DESIGN</span>
+        <h1>A calmer place for<br />what matters.</h1>
+        <p>Follow ideas, people, and communities that add something meaningful to your day.</p>
+        <div className="feed-preview">
+          <div className="preview-top"><span>For You</span><i>Thoughtfully selected</i></div>
+          <article><Avatar initials="MC" tone="plum" /><div><strong>Maya Chen</strong><small>Design researcher · 32m</small><p>What if the best technology helped us return to what matters, instead of asking for more attention?</p><span>#SlowTechnology</span></div></article>
+          <article><Avatar initials="JL" tone="teal" /><div><strong>Jonas Lind</strong><small>Urban observer · 1h</small><p>Some of the most important parts of a city are the ones with no commercial purpose.</p></div></article>
+        </div>
+      </section>
+      <section className="entry-panel">
+        <span className="entry-icon"><AssetImage src={brandIcon} alt="" /></span>
+        <h2>Welcome to nmellow.</h2>
+        <p>Create a feed that feels useful, human, and entirely your own.</p>
+        <AuthButton onClick={() => go('signup')}>Create account <Icon name="chevronRight" size={16} /></AuthButton>
+        <AuthButton variant="secondary" onClick={() => go('signin')}>Sign in</AuthButton>
+        <button className="explore-link" onClick={onAuthenticated}>Continue exploring</button>
+        <div className="entry-note"><Icon name="shield" size={15} /><span>Your attention belongs to you. nmellow gives you clear control over your feed and safety preferences.</span></div>
+      </section>
+    </main>
+    <footer><span>Connect. Think. Share.</span><nav><button disabled title="About page is not included">About</button><button disabled title="Privacy page is not included">Privacy</button><button disabled title="Terms page is not included">Terms</button><button disabled title="Help page is not included">Help</button></nav></footer>
+  </div>
+}
+
+type VerificationDetails = { email: string; challengeId: string; name?: string }
+
+function Signup({ go, onVerificationCreated, onAuthenticated, externalError = '' }: { go: (screen: Screen) => void; onVerificationCreated: (details: VerificationDetails) => void; onAuthenticated: () => void; externalError?: string }) {
+  const [form, setForm] = useState({ name: '', countryCode: '+1', phoneNumber: '', email: '', password: '', confirm: '' })
+  const [terms, setTerms] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(externalError)
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({})
+  const emailValid = emailPattern.test(form.email)
+  const phoneValid = phonePattern.test(form.phoneNumber.replace(/\D/g, ''))
+  const requirements = [form.password.length >= 8, /[A-Z]/.test(form.password), /[0-9]/.test(form.password)]
+  const strong = requirements.filter(Boolean).length
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setSubmitted(true)
+    setError('')
+    setServerErrors({})
+    if (!form.name.trim() || !phoneValid || !emailValid || strong < 3 || form.password !== form.confirm || !terms) {
+      setError('Please review the fields marked below.')
+      return
+    }
+    setLoading(true)
+    try {
+      const result = await signUp({
+        name: form.name.trim(),
+        countryCode: form.countryCode,
+        phoneNumber: form.phoneNumber.replace(/\D/g, ''),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      })
+      onVerificationCreated({ email: form.email.trim().toLowerCase(), challengeId: result.challengeId, name: form.name.trim() })
+      if ('accountReady' in result && result.accountReady) onAuthenticated()
+      else go('verify')
+    } catch (caught) {
+      const failure = apiError(caught, 'We could not create your account. Please try again.')
+      setError(failure.message)
+      setServerErrors(failure.fieldErrors)
+    } finally {
+      setLoading(false)
+    }
+  }
+  return <SplitAuthShell><AuthCard title="Create your account" subtitle="Join nmellow.">
+    <form onSubmit={submit} className="auth-form">
+      {error && <div className="form-alert"><Icon name="alert" size={17} /><span><strong>We couldn’t create your account</strong>{error}</span></div>}
+      <TextField label="Full name" value={form.name} onChange={name => setForm({ ...form, name })} placeholder="Your full name" autoComplete="name" error={serverErrors.name || (submitted && !form.name.trim() ? 'Enter your full name.' : undefined)} />
+      <div className="phone-field">
+        <label><span>Country code</span><select aria-label="Country code" value={form.countryCode} onChange={event => setForm({ ...form, countryCode: event.target.value })}><option value="+1">+1</option><option value="+44">+44</option><option value="+61">+61</option><option value="+880">+880</option><option value="+91">+91</option><option value="+92">+92</option><option value="+971">+971</option></select></label>
+        <TextField label="Phone number" value={form.phoneNumber} onChange={phoneNumber => setForm({ ...form, phoneNumber })} placeholder="555 123 4567" type="tel" autoComplete="tel-national" error={serverErrors.phoneNumber || (submitted && !phoneValid ? 'Enter a valid phone number using 6–14 digits.' : undefined)} />
+      </div>
+      <TextField label="Email address" value={form.email} onChange={email => setForm({ ...form, email })} placeholder="you@example.com" type="email" autoComplete="email" error={serverErrors.email || (submitted && !emailValid ? 'Enter a valid email address.' : undefined)} />
+      <TextField label="Password" value={form.password} onChange={password => setForm({ ...form, password })} placeholder="Create a secure password" type="password" autoComplete="new-password" error={serverErrors.password || (submitted && strong < 3 ? 'Your password does not meet all requirements.' : undefined)} />
+      {form.password && <div className="password-strength"><div><span className={strong >= 1 ? 'on' : ''} /><span className={strong >= 2 ? 'on' : ''} /><span className={strong >= 3 ? 'on' : ''} /></div><strong>{strong < 2 ? 'Weak' : strong < 3 ? 'Medium' : 'Strong'} password</strong><ul><li className={requirements[0] ? 'met' : ''}><Icon name={requirements[0] ? 'check' : 'circle'} size={12} state={requirements[0] ? 'active' : 'auto'} />At least 8 characters</li><li className={requirements[1] ? 'met' : ''}><Icon name={requirements[1] ? 'check' : 'circle'} size={12} state={requirements[1] ? 'active' : 'auto'} />One uppercase letter</li><li className={requirements[2] ? 'met' : ''}><Icon name={requirements[2] ? 'check' : 'circle'} size={12} state={requirements[2] ? 'active' : 'auto'} />One number</li></ul></div>}
+      <TextField label="Confirm password" value={form.confirm} onChange={confirm => setForm({ ...form, confirm })} placeholder="Repeat your password" type="password" autoComplete="new-password" error={submitted && form.password !== form.confirm ? 'Passwords do not match.' : undefined} />
+      <label className={`auth-checkbox ${submitted && !terms ? 'invalid' : ''}`}><input type="checkbox" checked={terms} onChange={event => setTerms(event.target.checked)} /><span>I agree to the <button type="button" disabled title="Terms page is not included">Terms of Service</button> and <button type="button" disabled title="Privacy page is not included">Privacy Policy</button>.</span></label>
+      {submitted && !terms && <small className="checkbox-error">Accept the Terms of Service and Privacy Policy to continue.</small>}
+      <div className="auth-submit"><AuthButton type="submit" loading={loading}>{loading ? 'Creating account...' : 'Create account'}</AuthButton></div>
+      <SocialButtons mode="sign-up" onError={setError} onAuthenticated={onAuthenticated} />
+      <p className="auth-switch">Already have an account? <button type="button" onClick={() => go('signin')}>Sign in</button></p>
+    </form>
+  </AuthCard></SplitAuthShell>
+}
+
+function SocialButtons({ mode, onError, onAuthenticated }: { mode: 'sign-in' | 'sign-up'; onError: (message: string) => void; onAuthenticated: () => void }) {
+  const [loading, setLoading] = useState<SocialProvider | null>(null)
+  const begin = async (provider: SocialProvider) => {
+    setLoading(provider)
+    onError('')
+    try {
+      const result = await startSocialAuth(provider, mode)
+      if (result.demo) onAuthenticated()
+    } catch (caught) {
+      onError(apiError(caught, `Could not start ${provider} authentication.`).message)
+    } finally {
+      setLoading(null)
+    }
+  }
+  return <div className="social-auth"><span>OR</span><div><button type="button" disabled={loading !== null} onClick={() => begin('google')}>{loading === 'google' && <Icon name="spinner" size={13} state="inactive" tone="inherit" className="button-spinner" />}<b className="google-mark"><Icon name="google" size={12} tone="inherit" /></b>{loading === 'google' ? 'Continuing...' : 'Continue with Google'}</button><button type="button" disabled={loading !== null} onClick={() => begin('apple')}>{loading === 'apple' && <Icon name="spinner" size={13} state="inactive" tone="inherit" className="button-spinner" />}<b className="apple-mark"><Icon name="apple" size={12} tone="inherit" /></b>{loading === 'apple' ? 'Continuing...' : 'Continue with Apple'}</button></div></div>
+}
+
+function Signin({ go, onAuthenticated, externalError = '' }: { go: (screen: Screen) => void; onAuthenticated: () => void; externalError?: string }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [error, setError] = useState(externalError)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
+  const [credentialsFilled, setCredentialsFilled] = useState(false)
+  const useDemoAccount = () => {
+    setEmail(demoCredentials.email)
+    setPassword(demoCredentials.password)
+    setError('')
+    setFieldErrors({})
+    setCredentialsFilled(true)
+  }
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    const nextErrors: Record<string, string> = {}
+    if (!emailPattern.test(email)) nextErrors.email = 'Enter a valid email address.'
+    if (!password) nextErrors.password = 'Enter your password.'
+    setFieldErrors(nextErrors)
+    if (Object.keys(nextErrors).length) {
+      setError('Enter a valid email address and password.')
+      return
+    }
+    setLoading(true)
+    setError('')
+    try {
+      await signIn(email.trim().toLowerCase(), password, remember)
+      onAuthenticated()
+    } catch (caught) {
+      const failure = apiError(caught, 'We could not sign you in. Please try again.')
+      setError(failure.message)
+      setFieldErrors(failure.fieldErrors)
+    } finally {
+      setLoading(false)
+    }
+  }
+  return <SplitAuthShell><AuthCard title="Welcome back" subtitle="Sign in to nmellow.">
+    <form onSubmit={submit} className="auth-form">
+      {error && <div className="form-alert"><Icon name="alert" size={17} /><span><strong>We couldn’t sign you in</strong>{error}</span></div>}
+      {isDemoAuth && <div className="demo-credentials"><span><strong>{demoCredentials.email}</strong><small>{demoCredentials.password}</small></span><button type="button" onClick={useDemoAccount}>{credentialsFilled ? 'Account ready' : 'Use demo account'}</button></div>}
+      <TextField label="Email address" value={email} onChange={value => { setEmail(value); setCredentialsFilled(false); setError(''); setFieldErrors(current => ({ ...current, email: '' })) }} placeholder="you@example.com" type="email" autoComplete="email" error={fieldErrors.email} />
+      <TextField label="Password" value={password} onChange={value => { setPassword(value); setCredentialsFilled(false); setError(''); setFieldErrors(current => ({ ...current, password: '' })) }} placeholder="Enter your password" type="password" autoComplete="current-password" error={fieldErrors.password} />
+      <div className="form-options"><label><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} />Remember me</label><button type="button" onClick={() => go('forgot')}>Forgot password?</button></div>
+      <div className="auth-submit"><AuthButton type="submit" loading={loading}>{loading ? 'Signing in...' : 'Sign in'}</AuthButton></div>
+      <SocialButtons mode="sign-in" onError={setError} onAuthenticated={onAuthenticated} />
+      <p className="auth-switch">Don&apos;t have an account? <button type="button" onClick={() => go('signup')}>Sign up</button></p>
+    </form>
+  </AuthCard></SplitAuthShell>
+}
+
+function Verification({ go, details, onDetailsChange }: { go: (screen: Screen) => void; details: VerificationDetails; onDetailsChange: (details: VerificationDetails) => void }) {
+  const [digits, setDigits] = useState(['', '', '', '', '', ''])
+  const [seconds, setSeconds] = useState(isDemoAuth ? 5 : 30)
+  const [notice, setNotice] = useState(isDemoAuth ? `Verification code ready: ${demoVerificationCode}` : 'Verification code sent.')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [changingEmail, setChangingEmail] = useState(false)
+  const [newEmail, setNewEmail] = useState(details.email)
+  const inputs = useRef<Array<HTMLInputElement | null>>([])
+  useEffect(() => {
+    if (seconds <= 0) return
+    const timer = window.setTimeout(() => setSeconds(value => value - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [seconds])
+  const updateDigit = (index: number, value: string) => {
+    const digit = value.replace(/\D/g, '').slice(-1)
+    setDigits(current => current.map((item, itemIndex) => itemIndex === index ? digit : item))
+    setError('')
+    if (digit && index < 5) inputs.current[index + 1]?.focus()
+  }
+  const submitCode = async (event: FormEvent) => {
+    event.preventDefault()
+    const code = digits.join('')
+    if (code.length !== 6) {
+      setError('Enter the complete six-digit code.')
+      return
+    }
+    setLoading(true)
+    try {
+      await verifyEmail(details.challengeId, code)
+      go('verified')
+    } catch (caught) {
+      setError(apiError(caught, 'We could not verify that code. Please try again.').message)
+    } finally {
+      setLoading(false)
+    }
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.

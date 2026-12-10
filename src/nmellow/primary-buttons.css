@@ -1,0 +1,93 @@
+/*
+ * Primary = the existing floating Create button's paint, not new geometry.
+ * Keep secondary/outline/danger/menu/chip/selection controls out of this list.
+ * nm-primary-button is the explicit opt-in for future primary actions.
+ */
+:root {
+  --nm-primary-background: var(--navy);
+  --nm-primary-foreground: var(--on-accent);
+  --nm-primary-hover-background: color-mix(in srgb, var(--navy) 88%, var(--on-accent));
+  --nm-primary-active-background: var(--navy);
+  --nm-primary-icon-background: var(--navy);
+  --nm-primary-disabled-background: var(--navy);
+  --nm-primary-disabled-foreground: var(--on-accent);
+}
+
+html[data-theme='dark'] {
+  /* Preserve the approved Dark Mode icon circle exactly. */
+  --nm-primary-icon-background: var(--icon-hover-background);
+}
+
+:where(body:has(> #root)) button:is(
+  .nm-primary-button, .bg-nm-primary, .auth-button.primary,
+  .composer-actions .publish, .create-post-footer .publish,
+  .donate-button, .report-modal-actions .primary, .report-confirmation > .primary,
+  .post-poll footer button, .discussion-composer button,
+  .sidebar-person-actions .confirm-request,
+  .floating-create, .primary-page-action, .community-create-button,
+  .discover-preferences footer button:first-child,
+  .people-card-actions > .primary, .community-card-action .primary,
+  .empty-state button, .square-action,
+  .profile-details-dialog > footer button:last-child,
+  .profile-create-panel > button,
+  .settings-form-grid > footer button:last-child,
+  .settings-list-editor > div > button,
+  .security-card .primary, .security-dialog footer .primary,
+  .creator-management-card > header > button, .creator-management-empty button,
+  .mobile-publish, .message-composer .send-message
+):not(
+  .destructive, .bg-nm-danger-bg, .bg-transparent,
+  .nm-text-selector, .nm-topic-chip, .feed-select,
+  [role='tab'], [role='option'], [role='radio'], [role='menuitemradio']
+):not(.recipient-details-dialog > footer button) {
+  --nm-button-fill: var(--nm-primary-background);
+  --nm-button-hover-background: var(--nm-primary-hover-background);
+  --nm-button-hover-foreground: var(--nm-primary-foreground);
+  --nm-button-hover-border: var(--nm-primary-hover-background);
+  --nm-button-active-background: var(--nm-primary-active-background);
+  --nm-button-active-foreground: var(--nm-primary-foreground);
+  --nm-button-active-border: var(--nm-primary-active-background);
+  background-color: var(--nm-primary-background);
+  border-color: var(--nm-primary-background);
+  color: var(--nm-primary-foreground);
+
+  @media (hover: hover) {
+    &:where(:not(:disabled):not([aria-disabled='true'])):hover {
+      background-color: var(--nm-primary-hover-background);
+      border-color: var(--nm-primary-hover-background);
+      color: var(--nm-primary-foreground);
+    }
+  }
+  &:where(:not(:disabled):not([aria-disabled='true'])):active {
+    background-color: var(--nm-primary-active-background);
+    border-color: var(--nm-primary-active-background);
+    color: var(--nm-primary-foreground);
+  }
+  &:focus-visible {
+    outline: var(--nm-button-focus-width) solid var(--nm-button-focus-color);
+    outline-offset: var(--nm-button-focus-offset);
+  }
+  &:is(:disabled, [aria-disabled='true']) {
+    background-color: var(--nm-primary-disabled-background);
+    border-color: var(--nm-primary-disabled-background);
+    color: var(--nm-primary-disabled-foreground);
+    cursor: not-allowed;
+    opacity: var(--nm-button-disabled-opacity);
+  }
+
+  & .nm-icon {
+    --nm-icon-ink: var(--nm-primary-foreground);
+    --icon-hover-background: var(--nm-primary-icon-background);
+    color: var(--nm-primary-foreground);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --nm-primary-background: ButtonFace;
+    --nm-primary-foreground: ButtonText;
+    --nm-primary-hover-background: Highlight;
+    --nm-primary-active-background: Highlight;
+    --nm-primary-icon-background: ButtonFace;
+  }
+}

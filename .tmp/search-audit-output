@@ -1,0 +1,555 @@
+'use client'
+
+import EditProfilePage from '@/profile/EditProfilePage'
+import { DiscardChangesDialog } from '@/profile/ui'
+import { editableToLegacy, profileRequest } from '@/profile/client'
+import { profileSections, type Detail, type EditableProfile } from '@/profile/model'
+import { AssetImage } from './AssetImage'
+import { useEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode } from 'react'
+import { Icon, renderIcon, type IconName } from './icons'
+const littleStepsClassroom = '/nmellow/images/little-steps-classroom.svg'
+const nmellowIconDark = '/nmellow/images/nmellow-icon-dark.svg'
+const nmellowIconLight = '/nmellow/images/nmellow-icon-light.svg'
+import { AuthExperience } from './AuthExperience'
+import { CreatePopup } from './CreatePopup'
+import { isMediaScreeningConfigured, MediaProtectionNotice, MediaScreeningStatusNotice, ModestyShieldProvider, ShieldedVideo, useMediaProtection } from './ModestyShield'
+import { defaultModestyShieldPreferences, normalizeModestyShieldPreferences, type MediaScreeningResult } from './modestyShieldPolicy'
+import { ReportPostModal } from './ReportPostModal'
+import { AuthApiError, getSession, signOut } from './authClient'
+import { ProfileEditor } from './ProfileEditor'
+import { SecurityVerificationPanel } from '@/security/SecurityVerificationPanel'
+import {
+  loadProfiles,
+  loadSelectedProfileId,
+  profileInitials,
+  saveProfiles,
+  saveSelectedProfileId,
+  type ProfileKind,
+  type UserProfile,
+} from './profileStore'
+import { topicByName, topicDisplayName, topicMatchesSearch, topicNameById, topicTaxonomy, type TopicPreference, type TopicPreferences } from './topics'
+
+type ThemePreference = 'light' | 'dark' | 'system'
+
+function Avatar({ initials, tone = 'navy', size = 'md' }: { initials: string; tone?: string; size?: 'sm' | 'md' | 'post' | 'lg' | 'xl' }) {
+  return <span className={`avatar ${size} ${tone}`}>{initials}</span>
+}
+
+function ProfileAvatar({ profile, size = 'md' }: { profile: UserProfile; size?: 'sm' | 'md' | 'post' | 'lg' | 'xl' }) {
+  return profile.photo ? <span className={`avatar ${size} profile-photo-image`}><AssetImage src={profile.photo} alt="" /></span> : <Avatar initials={profileInitials(profile)} tone="clay" size={size} />
+}
+
+function MobileStatusBar() {
+  const [time, setTime] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setTime(new Date()), 30000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return <div className="mobile-status-bar" aria-label="Mobile status">
+    <time dateTime={time.toISOString()}>{time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
+    <span className="mobile-status-indicators" aria-label="Illustrative connection and battery indicators">
+      <Icon name="signal" size={16} />
+      <Icon name="wifi" size={16} />
+      <Icon name="battery" size={18} />
+    </span>
+  </div>
+}
+
+const headerNav: { label: string; displayLabel?: string; icon: IconName }[] = [
+  { label: 'Home', icon: 'home' },
+  { label: 'Explore', displayLabel: 'Discover', icon: 'compass' },
+  { label: 'People', icon: 'people' },
+  { label: 'Communities', icon: 'communities' },
+  { label: 'Messages', icon: 'message' },
+]
+
+function HeaderNavGlyph({ item, selected }: { item: (typeof headerNav)[number]; selected: boolean }) {
+  return <Icon name={item.icon} size={20} state={selected ? 'active' : 'auto'} />
+}
+
+type HeaderMenuAction = 'create' | 'events' | 'pages' | 'ads' | 'memories' | 'saved' | 'activity' | 'analytics' | 'games' | 'orders'
+
+const headerMenuSections: { title: string; items: { label: string; action: HeaderMenuAction; icon: IconName }[] }[] = [
+  { title: 'Create & Manage', items: [
+    { label: 'Create', action: 'create', icon: 'plus' },
+    { label: 'Events', action: 'events', icon: 'calendar' },
+    { label: 'Pages', action: 'pages', icon: 'file' },
+    { label: 'Ads', action: 'ads', icon: 'megaphone' },
+  ] },
+  { title: 'Your Activity', items: [
+    { label: 'Memories', action: 'memories', icon: 'history' },
+    { label: 'Saved', action: 'saved', icon: 'bookmark' },
+    { label: 'Your Activity', action: 'activity', icon: 'activity' },
+    { label: 'Analytics', action: 'analytics', icon: 'chart' },
+  ] },
+  { title: 'More', items: [
+    { label: 'Play Games', action: 'games', icon: 'game' },
+    { label: 'Orders & Payments', action: 'orders', icon: 'creditCard' },
+  ] },
+]
+
+function HeaderButton({ className = '', ...props }: ComponentPropsWithRef<'button'>) {
+  return <button className={`header-button ${className}`.trim()} {...props} />
+}
+
+function Header({ active, onSelect, onSignOut, onCreate, onFeedControls, profile, profiles, onSwitchProfile }: { active: string; onSelect: (item: string) => void; onSignOut: () => void; onCreate: () => void; onFeedControls: () => void; profile: UserProfile; profiles: UserProfile[]; onSwitchProfile: (id: string) => void }) {
+  const [search, setSearch] = useState('')
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [profileManagerOpen, setProfileManagerOpen] = useState(false)
+  const [profileMenuStatus, setProfileMenuStatus] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [appMenuStatus, setAppMenuStatus] = useState('')
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const profileButtonRef = useRef<HTMLButtonElement>(null)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (mobileSearchOpen) searchInputRef.current?.focus()
+  }, [mobileSearchOpen])
+
+  useEffect(() => {
+    if (!profileOpen) return
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!profileMenuRef.current?.contains(event.target as Node)) {
+        setProfileOpen(false)
+        setProfileManagerOpen(false)
+        setProfileMenuStatus('')
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setProfileOpen(false)
+      setProfileManagerOpen(false)
+      setProfileMenuStatus('')
+      profileButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [profileOpen])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false)
+        setAppMenuStatus('')
+      }
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      setAppMenuStatus('')
+      menuButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePointer)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePointer)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [menuOpen])
+
+  const selectFromMenu = (page: string) => {
+    onSelect(page)
+    setMenuOpen(false)
+    setAppMenuStatus('')
+  }
+  const useAppMenuAction = (action: HeaderMenuAction, label: string) => {
+    if (action === 'create') {
+      onCreate()
+      setMenuOpen(false)
+      return
+    }
+    if (action === 'saved') {
+      selectFromMenu('Saved')
+      return
+    }
+    if (action === 'analytics' && profile.kind !== 'Personal') {
+      selectFromMenu(`${profile.kind} Dashboard`)
+      return
+    }
+    setAppMenuStatus(action === 'analytics' ? 'Analytics are available from Creator and Business profiles.' : `${label} is not available in this preview.`)
+  }
+  const closeProfileMenu = () => {
+    setProfileOpen(false)
+    setProfileManagerOpen(false)
+    setProfileMenuStatus('')
+  }
+  const switchFromProfileMenu = (profileId: string) => {
+    onSwitchProfile(profileId)
+    closeProfileMenu()
+  }
+  const additionalProfiles = profiles.filter(item => item.id !== profile.id).slice(0, 2)
+
+  return <header className="topbar">
+    <div className="topbar-inner">
+      <div className="topbar-left">
+        <span className="header-brand" aria-label="nmellow">
+          <AssetImage className="header-brand-icon light-logo" src={nmellowIconDark} alt="" />
+          <AssetImage className="header-brand-icon dark-logo" src={nmellowIconLight} alt="" />
+        </span>
+        <label className={mobileSearchOpen ? 'global-search mobile-open' : 'global-search'}><Icon name="search" size={18} width={16.3833} /><input ref={searchInputRef} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search nmellow" aria-label="Search nmellow" /></label>
+        {search && <div className={mobileSearchOpen ? 'search-empty mobile-visible' : 'search-empty'}>
+          <Icon name="search" size={23} />
+          <strong>No results yet</strong>
+          <span>Try a person, topic, or community.</span>
+        </div>}
+      </div>
+      <nav className="header-nav" aria-label="Primary">
+        {headerNav.map(item => <HeaderButton key={item.label} className={active === item.label ? 'active' : ''} onClick={() => onSelect(item.label)}><HeaderNavGlyph item={item} selected={active === item.label} /><span>{item.displayLabel ?? item.label}</span>{item.label === 'Messages' && <i />}</HeaderButton>)}
+      </nav>
+      <div className="topbar-right">
+        <HeaderButton className={active === 'Notifications' ? 'header-icon-button notification-button active' : 'header-icon-button notification-button'} aria-label="Notifications" onClick={() => { setMenuOpen(false); onSelect('Notifications') }}><Icon name="bell" size={23} /></HeaderButton>
+        <div className="header-menu-wrap" ref={menuRef}>
+          <HeaderButton ref={menuButtonRef} className={menuOpen ? 'header-icon-button menu-button active' : 'header-icon-button menu-button'} aria-label="Menu" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => { setProfileOpen(false); setAppMenuStatus(''); setMenuOpen(open => !open) }}><Icon name="menu" size={24} /></HeaderButton>
+          {menuOpen && <div className="header-essential-menu popover" role="menu"><header><div><span>APP MENU</span><strong>Explore nmellow</strong></div><small>Everything you need, one step away.</small></header>{headerMenuSections.map(section => <section key={section.title}><span className="header-menu-group-label">{section.title}</span><div className="header-menu-grid">{section.items.map(item => <HeaderButton role="menuitem" className={(item.action === 'saved' && active === 'Saved') || (item.action === 'analytics' && active.endsWith('Dashboard')) ? 'header-menu-card active' : 'header-menu-card'} onClick={() => useAppMenuAction(item.action, item.label)} key={item.action}><span><Icon name={item.icon} size={18} /></span><strong>{item.label}</strong></HeaderButton>)}</div></section>)}{appMenuStatus && <p className="header-menu-status" role="status">{appMenuStatus}</p>}</div>}
+        </div>
+        <HeaderButton className={mobileSearchOpen ? 'mobile-search-button active' : 'mobile-search-button'} aria-label={mobileSearchOpen ? 'Close search' : 'Open search'} aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(value => !value)}><Icon name={mobileSearchOpen ? 'close' : 'search'} size={19} /></HeaderButton>
+        <div className="profile-menu-wrap" ref={profileMenuRef}>
+          <HeaderButton ref={profileButtonRef} className="profile-button" aria-expanded={profileOpen} aria-haspopup="menu" onClick={() => { setMenuOpen(false); setProfileManagerOpen(false); setProfileMenuStatus(''); setProfileOpen(open => !open) }}><ProfileAvatar profile={profile} /><Icon name="chevron" size={14} /></HeaderButton>
+          {profileOpen && <div className="profile-account-menu popover" role="menu">{profileManagerOpen ? <><header className="profile-manager-header"><button onClick={() => setProfileManagerOpen(false)} aria-label="Back to profile menu"><Icon name="arrowLeft" size={18} /></button><div><span>PROFILES</span><strong>Choose your identity</strong></div></header><div className="profile-manager-grid">{profiles.map(item => <button role="menuitemradio" aria-checked={item.id === profile.id} className={item.id === profile.id ? 'profile-manager-card selected' : 'profile-manager-card'} onClick={() => switchFromProfileMenu(item.id)} key={item.id}><ProfileAvatar profile={item} /><span><strong>{item.displayName}</strong><small>@{item.username}</small></span><b>{item.kind}</b>{item.id === profile.id && <Icon name="check" size={15} />}</button>)}</div><button className="profile-create-card" role="menuitem" onClick={() => { onSelect('Profile Settings'); closeProfileMenu() }}><span><Icon name="plus" size={19} /></span><div><strong>Create New Profile</strong><small>Add a Creator or Business identity</small></div></button></> : <><header className="profile-account-header"><button className="profile-account-link" role="menuitem" onClick={() => { onSelect('Profile'); closeProfileMenu() }}><strong>{profile.displayName}</strong><span>@{profile.username}</span></button><b>{profile.kind}</b></header><section><span className="profile-menu-label">Other profiles</span>{additionalProfiles.length ? <div className="profile-quick-grid">{additionalProfiles.map(item => <button role="menuitemradio" aria-checked="false" onClick={() => switchFromProfileMenu(item.id)} key={item.id}><ProfileAvatar profile={item} /><strong>{item.displayName}</strong><small>{item.kind}</small></button>)}</div> : <p className="profile-menu-empty">No additional profiles yet.</p>}<button className="profile-see-all" role="menuitem" onClick={() => setProfileManagerOpen(true)}><span><Icon name="people" size={17} /></span><div><strong>See All Profiles</strong><small>Switch identities or create a new profile</small></div><Icon name="chevron" size={15} /></button></section><section className="profile-settings-grid"><button role="menuitem" onClick={() => { onSelect('Settings'); closeProfileMenu() }}><span><Icon name="settings" size={19} /></span><strong>Settings</strong></button><button role="menuitem" onClick={() => { onFeedControls(); closeProfileMenu() }}><span><Icon name="sliders" size={19} /></span><strong>Feed Controls</strong></button><button role="menuitem" onClick={() => setProfileMenuStatus('Help & Support is not available in this preview.')}><span><Icon name="question" size={19} /></span><strong>Help & Support</strong></button><button role="menuitem" onClick={() => setProfileMenuStatus('Problem reporting requires the support service.')}><span><Icon name="flag" size={19} /></span><strong>Report a Problem</strong></button></section>{profileMenuStatus && <p className="profile-menu-status" role="status">{profileMenuStatus}</p>}<button className="profile-signout" role="menuitem" onClick={() => { closeProfileMenu(); onSignOut() }}><Icon name="arrowLeft" size={17} /><strong>Sign Out</strong></button></>}</div>}
+        </div>
+      </div>
+    </div>
+  </header>
+}
+
+const myCommunities = [
+  ['PD', 'Product Designers', '6 new posts', 'moss'],
+        recipient: { displayName: 'Little Steps Children’s Foundation', type: 'organization', typeLabel: 'Children’s charity organization', status: 'Fictional demo organization', disclosureApproved: true, verified: false },
+        organizer: { displayName: 'Little Steps Community Team', relationship: 'Campaign organized on behalf of the fictional foundation.', disclosureApproved: true, sameAsRecipient: false },
+        purposeOfFunds: { summary: 'Support essential educational supplies, nutritious meals, and basic care for children from low-income families.', allocationLabel: 'Fictional proposed budget — not audited expenditure', allocations: [{ label: 'Educational supplies', percent: 45 }, { label: 'Nutritious meals', percent: 35 }, { label: 'Basic care and learning materials', percent: 20 }], disclosureApproved: true },
+        verificationSummary: 'Illustrative verification UI for design testing. No real organization or campaign verification has occurred.',
+        paymentDestination: { displayName: 'Fictional organization, demo only', status: 'Payment status: Not connected', disclosureApproved: true, verified: false },
+      },
+    },
+  },
+  {
+    id: 'demo-amara-garden-fundraiser',
+    initials: 'AO', tone: 'clay', name: 'Amara Okoye', meta: 'Neighborhood garden volunteer', time: '1w', category: 'Environment',
+    type: 'Fundraiser', stats: [267, 44, 73], likes: 221, views: 5480, trendScore: 45,
+    topicLabels: ['Environment', 'Culture', 'Health & Wellness'], tags: ['CommunityGarden', 'SocialImpact'],
+    text: <><p><strong>Help restore the Cedar Street teaching garden</strong></p><p>Our volunteer-run garden provides free weekend growing classes and fresh produce for two neighborhood food cupboards. This campaign would replace damaged raised beds and add an accessible path for older gardeners.</p><p>Donations and payment collection are not currently enabled.</p></>,
+    image: 'https://images.unsplash.com/photo-1788538812851-9aacd4189fa8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080', imageAlt: 'Volunteers tending wooden garden beds in a community vegetable garden', imageLabel: 'COMMUNITY CAMPAIGN', imageTitle: 'Restore the Cedar Street teaching garden',
+    fundraiser: { hasTarget: true, targetAmount: 12000, targetPublic: true, raisedPublic: true, currency: 'USD', verificationStatus: 'not_verified', paymentEligible: false, durationMode: 'end_date', endDate: demoCampaignEndDate(18), transparency: { recipient: { type: 'organization', disclosureApproved: false, verified: false }, organizer: { displayName: 'Amara Okoye', relationship: 'Volunteer campaign organizer', disclosureApproved: true, sameAsRecipient: false }, purposeOfFunds: { summary: 'Replace damaged raised beds and add an accessible path for older community gardeners.', disclosureApproved: true }, verificationSummary: 'Campaign identity and payment destination checks have not been completed.' } },
+  },
+]
+
+function FeedTopics({ topicPreferences, onTopicPreferencesChange }: { topicPreferences: TopicPreferences; onTopicPreferencesChange: (preferences: TopicPreferences) => void }) {
+  const [topicQuery, setTopicQuery] = useState('')
+  const [expandedTopics, setExpandedTopics] = useState<string[]>([])
+  const [draggedTopic, setDraggedTopic] = useState('')
+  const [dragOverTopic, setDragOverTopic] = useState('')
+  const selectedTopics = Object.keys(topicPreferences)
+  const normalizedQuery = topicQuery.trim().toLowerCase()
+  const searchResults = normalizedQuery ? topicTaxonomy.flatMap(definition => {
+    const results: { parent: string; subtopic?: string }[] = []
+    if (topicMatchesSearch(definition.name, normalizedQuery)) results.push({ parent: definition.name })
+    definition.subtopics.forEach(subtopic => {
+      if (topicMatchesSearch(subtopic, normalizedQuery)) results.push({ parent: definition.name, subtopic })
+    })
+    return results
+  }) : []
+  const suggestedTopics = topicTaxonomy.filter(definition => !topicPreferences[definition.name]).slice(0, 6)
+  const addParent = (name: string) => {
+    if (!topicPreferences[name]) onTopicPreferencesChange({ ...topicPreferences, [name]: { mode: 'all', included: [], excluded: [] } })
+    setTopicQuery('')
+  }
+  const removeParent = (name: string) => {
+    const next = { ...topicPreferences }
+    delete next[name]
+    onTopicPreferencesChange(next)
+    setExpandedTopics(current => current.filter(item => item !== name))
+  }
+  const reorderTopic = (source: string, target: string) => {
+    if (!source || source === target) return
+    const entries = Object.entries(topicPreferences)
+    const sourceIndex = entries.findIndex(([name]) => name === source)
+    const targetIndex = entries.findIndex(([name]) => name === target)
+    if (sourceIndex < 0 || targetIndex < 0) return
+    const [moved] = entries.splice(sourceIndex, 1)
+    entries.splice(targetIndex, 0, moved)
+    onTopicPreferencesChange(Object.fromEntries(entries))
+  }
+  const moveTopic = (name: string, direction: -1 | 1) => {
+    const index = selectedTopics.indexOf(name)
+    const target = selectedTopics[index + direction]
+    if (target) reorderTopic(name, target)
+  }
+  const finishReorder = () => {
+    setDraggedTopic('')
+    setDragOverTopic('')
+  }
+  const setPreference = (name: string, preference: TopicPreference) => onTopicPreferencesChange({ ...topicPreferences, [name]: preference })
+  const selectSubtopic = (parent: string, subtopic: string) => {
+    const current = topicPreferences[parent]
+    if (!current || current.mode === 'all') setPreference(parent, { mode: 'all', included: [], excluded: [] })
+    else setPreference(parent, { mode: 'custom', included: [...new Set([...current.included, subtopic])], excluded: [] })
+    setExpandedTopics(currentExpanded => currentExpanded.includes(parent) ? currentExpanded : [...currentExpanded, parent])
+    setTopicQuery('')
+  }
+  const toggleSubtopic = (parent: string, subtopic: string) => {
+    const current = topicPreferences[parent]
+    if (!current) return
+    const definition = topicByName.get(parent)
+    if (!definition) return
+    const currentSelection = current.mode === 'all' ? definition.subtopics : current.included
+    const selected = currentSelection.includes(subtopic)
+    const included = selected ? currentSelection.filter(item => item !== subtopic) : [...new Set([...currentSelection, subtopic])]
+    setPreference(parent, included.length === definition.subtopics.length ? { mode: 'all', included: [], excluded: [] } : { mode: 'custom', included, excluded: [] })
+  }
+  return <section className="feed-topic-section">
+        <div className="feed-control-heading"><div><h3>Topics</h3><small>{selectedTopics.length} {selectedTopics.length === 1 ? 'topic' : 'topics'} selected</small></div></div>
+        {!!selectedTopics.length && <div className="selected-topic-list">{selectedTopics.map(name => {
+          const definition = topicByName.get(name)
+          const preference = topicPreferences[name]
+          if (!definition || !preference) return null
+          const expanded = expandedTopics.includes(name)
+          const selectedCount = preference.mode === 'all' ? definition.subtopics.length : preference.included.length
+          const allSelected = selectedCount === definition.subtopics.length
+          return <article className={`selected-topic${dragOverTopic === name && draggedTopic !== name ? ' drag-over' : ''}`} data-topic-name={name} onDragOver={event => { event.preventDefault(); setDragOverTopic(name) }} onDrop={event => { event.preventDefault(); reorderTopic(draggedTopic, name); finishReorder() }} key={name}>
+            <div className="selected-topic-row"><button type="button" className="topic-drag-handle" draggable onDragStart={event => { setDraggedTopic(name); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', name) }} onDragEnd={finishReorder} onPointerDown={event => { if (event.pointerType === 'touch') { setDraggedTopic(name); event.currentTarget.setPointerCapture(event.pointerId) } }} onPointerMove={event => { if (!draggedTopic || event.pointerType !== 'touch') return; const target = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-topic-name]')?.dataset.topicName; if (target) setDragOverTopic(target) }} onPointerUp={event => { if (event.pointerType === 'touch' && dragOverTopic) reorderTopic(name, dragOverTopic); finishReorder() }} onKeyDown={event => { if (event.key === 'ArrowUp') { event.preventDefault(); moveTopic(name, -1) } else if (event.key === 'ArrowDown') { event.preventDefault(); moveTopic(name, 1) } }} aria-label={`Reorder ${name}. Use up and down arrow keys, or drag.`}><Icon name="gripHorizontal" size={15} /></button><button type="button" className="topic-name-button" title={name} onClick={() => setExpandedTopics(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name])}><strong>{topicDisplayName(name)}</strong><small>{allSelected ? 'All selected' : selectedCount ? `${selectedCount} of ${definition.subtopics.length} selected` : 'None selected'}</small></button><button type="button" className={expanded ? 'topic-chevron expanded' : 'topic-chevron'} onClick={() => setExpandedTopics(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name])} aria-expanded={expanded} aria-label={`${expanded ? 'Collapse' : 'Expand'} ${name}`}><Icon name="chevron" size={16} /></button><button type="button" className="remove-topic" onClick={() => removeParent(name)} aria-label={`Remove ${name}`}><Icon name="close" size={14} /></button></div>
+            {expanded && <div className="subtopic-panel"><div className="subtopic-heading"><span><button type="button" onClick={() => setPreference(name, { mode: 'all', included: [], excluded: [] })}>Select all</button><button type="button" onClick={() => setPreference(name, { mode: 'custom', included: [], excluded: [] })}>Clear all</button></span></div><div className="subtopic-list">{definition.subtopics.map(subtopic => {
+              const selected = preference.mode === 'all' || preference.included.includes(subtopic)
+              return <label title={subtopic} key={subtopic}><input type="checkbox" checked={selected} onChange={() => toggleSubtopic(name, subtopic)} /><span>{topicDisplayName(subtopic)}</span></label>
+            })}</div></div>}
+          </article>
+        })}</div>}
+        <label className="topic-search"><Icon name="search" size={16} /><input aria-label="Search topics and subtopics" value={topicQuery} onChange={event => setTopicQuery(event.target.value)} placeholder="Search topics and subtopics" />{topicQuery && <button type="button" onClick={() => setTopicQuery('')} aria-label="Clear topic search"><Icon name="close" size={13} /></button>}</label>
+        {normalizedQuery ? <div className="topic-search-results">{searchResults.map(result => <button type="button" title={result.subtopic || result.parent} aria-label={`Select ${result.subtopic || result.parent}`} onClick={() => result.subtopic ? selectSubtopic(result.parent, result.subtopic) : addParent(result.parent)} key={`${result.parent}-${result.subtopic || 'topic'}`}><span><strong>{topicDisplayName(result.subtopic || result.parent)}</strong><small>{result.subtopic ? topicDisplayName(result.parent) : 'Topic'}</small></span>{topicPreferences[result.parent] && !result.subtopic ? <Icon name="check" size={14} /> : <Icon name="plus" size={14} />}</button>)}{!searchResults.length && <p>No topics match “{topicQuery.trim()}”.</p>}</div> : <div className="suggested-topic-list"><strong>Suggested topics</strong><div>{suggestedTopics.map(definition => <button type="button" title={definition.name} aria-label={`Select ${definition.name}`} onClick={() => addParent(definition.name)} key={definition.name}><Icon name="plus" size={12} />{topicDisplayName(definition.name)}</button>)}</div></div>}
+        {!selectedTopics.length && <p className="feed-topic-note">Select a topic to personalize your feed. Topic preferences work with every feed mode.</p>}
+      </section>
+}
+
+function FeedControls({ onClose, onMoreControls, onResetAll, modestyShield, onModestyShieldChange, mode, onModeChange, topicPreferences, onTopicPreferencesChange }: { onClose: () => void; onMoreControls: () => void; onResetAll: () => void; modestyShield: boolean; onModestyShieldChange: (enabled: boolean) => void; mode: FeedMode; onModeChange: (mode: FeedMode) => void; topicPreferences: TopicPreferences; onTopicPreferencesChange: (preferences: TopicPreferences) => void }) {
+  const [confirmReset, setConfirmReset] = useState(false)
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (confirmReset) setConfirmReset(false)
+      <p>{community.description}</p>
+      <div className="community-card-meta"><span><strong>{community.members}</strong> members</span><span>{community.activity}</span></div>
+      <div className="community-card-action">{action}</div>
+    </div>
+  </article>
+}
+
+function CommunitiesPage() {
+  const [tab, setTab] = useState<CommunityTab>('Discover')
+  const [sectionView, setSectionView] = useState<CommunitySection | null>(null)
+  const [joined, setJoined] = useState(['product-designers', 'responsible-ai', 'slow-reading', 'street-frame', 'whole-health', 'tabletop-evenings'])
+  const [pending, setPending] = useState(['learning-lab', 'citizen-astronomy'])
+  const [query, setQuery] = useState('')
+  const [topicQuery, setTopicQuery] = useState('')
+  const [joinedFilter, setJoinedFilter] = useState<'All' | 'Joined' | 'Pending'>('All')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(8)
+  const [status, setStatus] = useState('')
+  const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const suggestedIds = ['product-designers', 'learning-lab', 'mindful-movement', 'street-frame', 'patient-builders', 'slow-reading']
+  const trendingIds = ['responsible-ai', 'space-science', 'design-systems', 'indie-game-makers', 'educators-corner', 'visual-storytellers']
+  const managed: Record<string, 'Owner' | 'Manager'> = { 'design-systems': 'Owner', 'creator-studio': 'Manager', 'creative-code': 'Manager' }
+  const topics = ['Technology', 'Design', 'Education', 'Science', 'Business', 'Photography', 'Books', 'Gaming', 'Health', 'Creative Work']
+  const byIds = (ids: string[]) => ids.map(id => communityDirectory.find(community => community.id === id)).filter((community): community is CommunityRecord => !!community)
+  const matches = (community: CommunityRecord, value: string) => !value.trim() || [community.name, community.topic, community.description].join(' ').toLowerCase().includes(value.trim().toLowerCase())
+  const visibleTopics = topics.filter(topic => !topicQuery.trim() || topic.toLowerCase().includes(topicQuery.trim().toLowerCase()))
+  const filteredAll = communityDirectory.filter(community => matches(community, sectionView === 'All Communities' ? topicQuery : query))
+  const scrollCarousel = (key: string, direction: number) => carouselRefs.current[key]?.scrollBy({ left: direction * 620, behavior: 'smooth' })
+  const toggleJoin = (community: CommunityRecord) => {
+    setJoined(current => current.includes(community.id) ? current.filter(id => id !== community.id) : [...current, community.id])
+    setPending(current => current.filter(id => id !== community.id))
+    setStatus(joined.includes(community.id) ? `You left ${community.name}.` : `You joined ${community.name}.`)
+  }
+  const joinAction = (community: CommunityRecord) => <button className={joined.includes(community.id) ? 'selected' : 'primary'} onClick={() => toggleJoin(community)}>{joined.includes(community.id) ? 'Joined' : 'Join'}</button>
+  const openSection = (section: CommunitySection, topic = '') => {
+    setSectionView(section)
+    setTopicQuery(topic)
+    setVisibleCount(8)
+    setStatus('')
+  }
+  const selectTab = (nextTab: CommunityTab) => {
+    setTab(nextTab)
+    setSectionView(null)
+    setQuery('')
+    setStatus('')
+    setFilterOpen(false)
+  }
+  const renderCards = (communities: CommunityRecord[], className = 'community-grid') => <div className={className}>{communities.map(community => <CommunityCard community={community} action={joinAction(community)} key={community.id} />)}{!communities.length && <p className="communities-empty">No communities match your search.</p>}</div>
+  const carousel = (key: string, communities: CommunityRecord[]) => <div className="community-carousel-wrap">
+    <div className="community-carousel-controls"><button onClick={() => scrollCarousel(key, -1)} aria-label="Previous communities"><Icon name="arrowLeft" size={17} /></button><button onClick={() => scrollCarousel(key, 1)} aria-label="Next communities"><Icon name="arrowLeft" size={17} /></button></div>
+    <div className="community-carousel" ref={node => { carouselRefs.current[key] = node }}>{communities.map(community => <CommunityCard community={community} action={joinAction(community)} key={community.id} />)}{!communities.length && <p className="communities-empty">No communities match your search.</p>}</div>
+  </div>
+
+  if (sectionView) {
+    const sectionCommunities = sectionView === 'Suggested for You'
+      ? byIds(suggestedIds)
+      : sectionView === 'Trending Communities'
+        ? byIds(trendingIds)
+        : sectionView === 'Browse by Topic'
+          ? communityDirectory.filter(community => matches(community, topicQuery))
+          : filteredAll
+    const searchable = sectionView === 'Browse by Topic' || sectionView === 'All Communities'
+    return <section className="product-page communities-page">
+      <button className="community-back" onClick={() => { setSectionView(null); setTopicQuery('') }}><Icon name="arrowLeft" size={17} /> Back to Communities</button>
+      <PageTitle eyebrow="COMMUNITIES" title={sectionView} description={sectionView === 'Suggested for You' ? 'Communities selected around your interests and recent activity.' : sectionView === 'Trending Communities' ? 'Spaces with meaningful conversation and growing participation.' : sectionView === 'Browse by Topic' ? 'Find a community through the subjects you care about.' : 'Explore every active community in the nmellow directory.'} action={<button className="community-create-button" onClick={() => setStatus('Community creation is ready for the next setup step.')} aria-label="Create Community" title="Create Community"><Icon name="plus" size={19} /><span>Create Community</span></button>} />
+      {searchable && <label className="community-section-search"><Icon name="search" size={18} /><input value={topicQuery} onChange={event => { setTopicQuery(event.target.value); setVisibleCount(8) }} placeholder={sectionView === 'Browse by Topic' ? 'Search topics' : 'Search all communities'} aria-label={sectionView === 'Browse by Topic' ? 'Search topics' : 'Search all communities'} />{topicQuery && <button onClick={() => setTopicQuery('')} aria-label="Clear search"><Icon name="close" size={15} /></button>}</label>}
+      {status && <p className="community-status" role="status">{status}</p>}
+      {renderCards(sectionView === 'All Communities' ? sectionCommunities.slice(0, visibleCount) : sectionCommunities)}
+      {sectionView === 'All Communities' && visibleCount < sectionCommunities.length && <button className="community-see-more" onClick={() => setVisibleCount(count => count + 8)}>See More</button>}
+    </section>
+  }
+
+  const suggested = byIds(suggestedIds).filter(community => matches(community, query))
+  const trending = byIds(trendingIds).filter(community => matches(community, query))
+  const joinedCommunities = byIds(joined).filter(community => matches(community, query))
+  const pendingCommunities = byIds(pending).filter(community => matches(community, query))
+  const managedCommunities = byIds(Object.keys(managed)).filter(community => matches(community, query))
+  return <section className="product-page communities-page">
+    <PageTitle eyebrow="COMMUNITIES" title="Belong around shared ideas." description="Focused spaces for thoughtful conversation, shared practice, and useful exchange." action={<div className="community-header-actions"><label className="community-search"><Icon name="search" size={18} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search communities" aria-label="Search communities" />{query && <button onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={15} /></button>}</label>{tab === 'Joined' && <div className="community-filter-wrap"><button className={filterOpen ? 'community-filter active' : 'community-filter'} onClick={() => setFilterOpen(open => !open)} aria-label="Filter joined communities" aria-expanded={filterOpen}><Icon name="sliders" size={18} /></button>{filterOpen && <div className="community-filter-menu popover" role="menu">{(['All', 'Joined', 'Pending'] as const).map(option => <button className={joinedFilter === option ? 'selected' : ''} onClick={() => { setJoinedFilter(option); setFilterOpen(false) }} role="menuitemradio" aria-checked={joinedFilter === option} key={option}>{option}<span>{option === 'All' ? joinedCommunities.length + pendingCommunities.length : option === 'Joined' ? joinedCommunities.length : pendingCommunities.length}</span></button>)}</div>}</div>}<button className="community-create-button" onClick={() => setStatus('Community creation is ready for the next setup step.')} aria-label="Create Community" title="Create Community"><Icon name="plus" size={19} /><span>Create Community</span></button></div>} />
+    <div className="page-tabs communities-tabs" role="tablist" aria-label="Community categories">{(['Discover', 'Joined', 'My Communities'] as CommunityTab[]).map(item => <button role="tab" aria-selected={tab === item} className={tab === item ? 'active' : ''} onClick={() => selectTab(item)} key={item}>{item}</button>)}</div>
+    {status && <p className="community-status" role="status">{status}</p>}
+
+    {tab === 'Discover' && <div className="community-discover">
+      <section className="community-section"><header><div><h2>Suggested for You</h2><p>Based on the ideas and people you spend time with.</p></div><button onClick={() => openSection('Suggested for You')}>See All <Icon name="chevron" size={14} /></button></header>{carousel('suggested', suggested)}</section>
+      <section className="community-section"><header><div><h2>Trending Communities</h2><p>Active spaces gathering momentum across nmellow.</p></div><button onClick={() => openSection('Trending Communities')}>See All <Icon name="chevron" size={14} /></button></header>{carousel('trending', trending)}</section>
+      <section className="community-section community-topic-section"><header><div><h2>Browse by Topic</h2><p>Start with a subject and discover a space around it.</p></div><div className="community-section-header-actions"><label className="community-topic-search"><Icon name="search" size={17} /><input value={topicQuery} onChange={event => setTopicQuery(event.target.value)} placeholder="Search topics" aria-label="Search community topics" />{topicQuery && <button onClick={() => setTopicQuery('')} aria-label="Clear topic search"><Icon name="close" size={14} /></button>}</label><button onClick={() => openSection('Browse by Topic')}>See All <Icon name="chevron" size={14} /></button></div></header>
+        <div className="community-carousel-wrap topic-carousel-wrap"><div className="community-carousel-controls"><button onClick={() => scrollCarousel('topics', -1)} aria-label="Previous topics"><Icon name="arrowLeft" size={17} /></button><button onClick={() => scrollCarousel('topics', 1)} aria-label="Next topics"><Icon name="arrowLeft" size={17} /></button></div><div className="topic-carousel" ref={node => { carouselRefs.current.topics = node }}>{visibleTopics.map(topic => { const count = communityDirectory.filter(community => community.topic === topic).length; const sample = communityDirectory.find(community => community.topic === topic); return <button onClick={() => openSection('Browse by Topic', topic)} key={topic}><span>{sample?.initials}</span><strong>{topic}</strong><small>{count} {count === 1 ? 'community' : 'communities'}</small><Icon name="chevron" size={15} /></button> })}{!visibleTopics.length && <p className="communities-empty">No topics match your search.</p>}</div></div>
+      </section>
+      <section className="community-section community-all-section"><header><div><h2>All Communities</h2><p>Explore spaces across every interest and practice.</p></div><button onClick={() => openSection('All Communities')}>See All <Icon name="chevron" size={14} /></button></header>{renderCards(filteredAll.slice(0, visibleCount))}{visibleCount < filteredAll.length && <button className="community-see-more" onClick={() => setVisibleCount(count => count + 8)}>See More</button>}</section>
+    </div>}
+
+    {tab === 'Joined' && <div className="joined-community-sections">
+      {(joinedFilter === 'All' || joinedFilter === 'Joined') && <section className="community-section"><header><div><h2>Joined Communities</h2><p>Communities where you are already taking part.</p></div><strong>{joinedCommunities.length}</strong></header><div className="community-grid">{joinedCommunities.map(community => <CommunityCard community={community} action={<button onClick={() => toggleJoin(community)}>Leave Community</button>} key={community.id} />)}{!joinedCommunities.length && <p className="communities-empty">No joined communities match your search.</p>}</div></section>}
+      {(joinedFilter === 'All' || joinedFilter === 'Pending') && <section className="community-section"><header><div><h2>Pending Join Requests</h2><p>Private communities reviewing your request.</p></div><strong>{pendingCommunities.length}</strong></header><div className="community-grid">{pendingCommunities.map(community => <CommunityCard community={community} status="Pending" action={<button onClick={() => { setPending(current => current.filter(id => id !== community.id)); setStatus(`Request to join ${community.name} was cancelled.`) }}>Cancel Request</button>} key={community.id} />)}{!pendingCommunities.length && <p className="communities-empty">You have no pending join requests.</p>}</div></section>}
+    </div>}
+
+    {tab === 'My Communities' && <section className="community-section managed-communities"><header><div><h2>My Communities</h2><p>Only spaces where you have ownership or management access.</p></div><strong>{managedCommunities.length}</strong></header><div className="community-grid">{managedCommunities.map(community => <CommunityCard community={community} status={managed[community.id]} action={<><button className="primary" onClick={() => setStatus(`Opening management tools for ${community.name}.`)}>Manage Community</button><button onClick={() => setStatus(`Opening community details for ${community.name}.`)}>Edit</button></>} key={community.id} />)}{!managedCommunities.length && <p className="communities-empty">No managed communities match your search.</p>}</div></section>}
+  </section>
+}
+
+type ChatMessage = { id: string; sender: string; initials: string; tone: string; text: string; date: string; self?: boolean; read?: boolean }
+type SharedItem = { title: string; meta: string; url?: string }
+type Conversation = {
+  id: string; name: string; initials: string; tone: string; preview: string; relativeTime: string; unread: number; group?: boolean;
+  handle: string; role: string; bio: string; interests: string[]; messages: ChatMessage[];
+  media: SharedItem[]; documents: SharedItem[]; links: SharedItem[]
+  settingsPreferences: SettingsPreferences
+  modestyShield: boolean
+  onFeedModeChange: (mode: FeedMode) => void
+  onFeedSortingChange: (sorting: FeedSort) => void
+  onFeedTopicPreferencesChange: (preferences: TopicPreferences) => void
+  onAdvancedFeedPreferencesChange: (preferences: FeedAdvancedPreferences) => void
+  onHiddenPeopleChange: (people: string[]) => void
+  onSettingsPreferencesChange: (preferences: SettingsPreferences) => void
+  onModestyShieldChange: (value: boolean) => void
+  initialSection?: string
+}) {
+  const [section, setSection] = useState(initialSection)
+  const [query, setQuery] = useState('')
+  const normalizedQuery = query.trim().toLowerCase()
+  const visibleCategories = settingsCategories.filter(([name, keywords]) => !normalizedQuery || `${name} ${keywords}`.toLowerCase().includes(normalizedQuery))
+  const feedPage = <FeedPreferencesPage mode={feedMode} sorting={feedSorting} topicPreferences={feedTopicPreferences} advanced={advancedFeedPreferences} hiddenPeople={hiddenPeople} modestyShield={modestyShield} settingsPreferences={settingsPreferences} onModeChange={onFeedModeChange} onSortingChange={onFeedSortingChange} onTopicPreferencesChange={onFeedTopicPreferencesChange} onAdvancedChange={onAdvancedFeedPreferencesChange} onHiddenPeopleChange={onHiddenPeopleChange} onModestyShieldChange={onModestyShieldChange} onSettingsPreferencesChange={onSettingsPreferencesChange} />
+  return <section className="settings-layout settings-system">
+    <aside><span>SETTINGS</span><h1>Your nmellow</h1><label className="settings-search"><Icon name="search" size={15} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search settings" aria-label="Search settings" />{query && <button onClick={() => setQuery('')} aria-label="Clear settings search"><Icon name="close" size={12} /></button>}</label><nav aria-label="Settings categories">{visibleCategories.map(([item]) => <button className={section === item ? 'active' : ''} onClick={() => setSection(item)} key={item}>{item}<Icon name="chevron" size={13} /></button>)}</nav>{!visibleCategories.length && <p className="settings-nav-empty">No settings match “{query.trim()}”.</p>}</aside>
+    <div className="settings-content"><SettingsCategoryContent section={section} preferences={settingsPreferences} onPreferencesChange={onSettingsPreferencesChange} theme={theme} onThemeChange={onThemeChange} profiles={profiles} selectedProfileId={selectedProfileId} onProfilesChange={onProfilesChange} onSwitchProfile={onSwitchProfile} onEditProfile={onEditProfile} feedPage={feedPage} hiddenPeople={hiddenPeople} onHiddenPeopleChange={onHiddenPeopleChange} /></div>
+  </section>
+}
+
+type CreatorRange = '7 days' | '30 days' | '90 days'
+
+const creatorAnalyticsByRange = {
+  '7 days': {
+    comparison: 'vs previous 7 days', followers: 486, reach: 18600, impressions: 24700, views: 12840, engagement: 8.7, reactions: 2164, discussions: 284, shares: 391, saves: 628,
+  }
+  const updateProfiles = (next: UserProfile[]) => {
+    setProfiles(next)
+    if (!next.some(profile => profile.id === selectedProfileId)) {
+      setSelectedProfileId(next[0].id)
+      saveSelectedProfileId(next[0].id)
+    }
+  }
+  const confirmLogout = async () => {
+    setSigningOut(true)
+    setSignOutError('')
+    try {
+      await onSignOut()
+    } catch (error) {
+      setSignOutError(error instanceof Error ? error.message : 'We could not sign you out. Please try again.')
+      setSigningOut(false)
+    }
+  }
+  const toggleFollow = (name: string) => setFollowedPeople(current => current.includes(name) ? current.filter(person => person !== name) : [...current, name])
+  const connectToPerson = (name: string) => {
+    if (connections.includes(name)) return
+    setPendingConnections(current => current.includes(name) ? current : [...current, name])
+  }
+  const hidePerson = (name: string) => setHiddenPeople(current => current.includes(name) ? current : [...current, name])
+  const respondToRequest = (name: string, accept: boolean) => {
+    setPeopleRequests(current => current.filter(person => person !== name))
+    if (accept) {
+      setConnections(current => current.includes(name) ? current : [...current, name])
+      setPendingConnections(current => current.filter(person => person !== name))
+    }
+  }
+  const openTrendingTopics = (topic = '') => {
+    setDiscoverDestination({ filter: 'Trending Topics', query: topic })
+    setActive('Explore')
+  }
+  const openPeopleTab = (tab: PeopleTab) => {
+    setPeopleDestination(tab)
+    setActive('People')
+  }
+  const renderPage = () => {
+    if (active === 'Explore') return <ExplorePage followed={followedPeople} onToggleFollow={toggleFollow} initialFilter={discoverDestination.filter} initialQuery={discoverDestination.query} />
+    if (active === 'Communities') return <CommunitiesPage />
+    if (active === 'Messages') return <MessagesPage profile={selectedProfile} />
+    if (active === 'People') return <PeoplePage followed={followedPeople} onToggleFollow={toggleFollow} connections={connections} followers={followers} requests={peopleRequests} pendingConnections={pendingConnections} hiddenPeople={hiddenPeople} onConnect={connectToPerson} onHide={hidePerson} onRespondRequest={respondToRequest} onSelect={setActive} initialTab={peopleDestination} />
+    if (active === 'Notifications') return <NotificationsPage />
+    if (active === 'Saved') return <SavedPage followed={followedPeople} onToggleFollow={toggleFollow} />
+    if (active === 'Edit Profile') return <EditProfilePage profile={selectedProfile} onDirtyChange={setProfileEditDirty} onSave={profile => updateProfiles(saveProfiles([...profiles.filter(item => item.id !== profile.id), profile]))} onCancel={() => { setProfileEditDirty(false); setActive('Profile') }} />
+    if (active === 'Profile') return <ProfilePage key={selectedProfile.id} profile={selectedProfile} onSelect={setActive} followed={followedPeople} onToggleFollow={toggleFollow} />
+    if (active === 'Settings' || active === 'Profile Settings' || active === 'Appearance Settings' || active === 'Feed Preferences') return <SettingsPage theme={theme} onThemeChange={onThemeChange} profiles={profiles} selectedProfileId={selectedProfile.id} onProfilesChange={updateProfiles} onSwitchProfile={switchProfile} onEditProfile={() => setActive('Edit Profile')} feedMode={feedMode} feedSorting={feedSorting} feedTopicPreferences={feedTopicPreferences} advancedFeedPreferences={advancedFeedPreferences} hiddenPeople={hiddenPeople} settingsPreferences={settingsPreferences} modestyShield={modestyShield} onFeedModeChange={setFeedMode} onFeedSortingChange={setFeedSorting} onFeedTopicPreferencesChange={setFeedTopicPreferences} onAdvancedFeedPreferencesChange={setAdvancedFeedPreferences} onHiddenPeopleChange={setHiddenPeople} onSettingsPreferencesChange={setSettingsPreferences} onModestyShieldChange={setModestyShield} initialSection={active === 'Profile Settings' ? 'Account & Profile' : active === 'Appearance Settings' ? 'Appearance & Accessibility' : active === 'Feed Preferences' ? 'Feed & Recommendations' : 'Account & Profile'} />
+    if (active === 'Creator Dashboard') return <CreatorDashboardPage profile={selectedProfile} onSelect={setActive} />
+    if (active === 'Business Dashboard') return <DashboardPage type="Business" onSelect={setActive} />
+    const hiddenWords = Array.isArray(settingsPreferences.hiddenWords) ? settingsPreferences.hiddenWords.map(word => word.toLowerCase()).filter(Boolean) : []
+    const permissionEligiblePosts = feedPosts.filter(post => !hiddenPeople.includes(post.name)
+      && !postMatchesTopics(post, advancedFeedPreferences.hiddenTopics)
+      && advancedFeedPreferences.preferredTypes.includes(post.type || 'Post')
+      && !hiddenWords.some(word => [post.category, post.searchText, post.imageTitle, ...(post.topicLabels || []), ...(post.tags || [])].filter(Boolean).join(' ').toLowerCase().includes(word))
+      && (post.audience !== 'Only me' || post.owned)
+      && (post.audience !== 'Connections' || post.owned || connections.includes(post.name)))
+    const modeEligiblePosts = feedMode === 'Topics Only'
+      ? permissionEligiblePosts.filter(post => postMatchesTopics(post, effectiveFeedTopics))
+      : feedMode === 'Balanced' && (!advancedFeedPreferences.includeOutsideTopics || !advancedFeedPreferences.suggestedPosts)
+        ? permissionEligiblePosts.filter(post => post.owned || postMatchesTopics(post, effectiveFeedTopics) || connections.includes(post.name) || followedPeople.includes(post.name))
+        : permissionEligiblePosts
+    const visibleFeedPosts = sortFeedPosts(modeEligiblePosts, feedSorting, effectiveFeedTopics, connections, followedPeople, advancedFeedPreferences)
+    const aboveFoldMediaId = visibleFeedPosts.find(post => post.image || post.videoSrc)?.id
+    const emptyState = feedMode === 'Topics Only'
+      ? { title: 'No posts match your selected topics', description: 'Topics Only never fills your feed with unrelated posts. Update your topics to see matching posts.', action: 'Manage topics', onAction: () => setControlsOpen(true) }
+      : { title: 'No eligible posts right now', description: 'Adjust your Feed Controls or check back when new posts are available.', action: 'Adjust feed', onAction: () => setControlsOpen(true) }
+    return <><LeftSidebar onSelect={setActive} profile={selectedProfile} /><main className="main-feed"><FeedHeader sorting={feedSorting} onSortingChange={setFeedSorting} onCustomize={() => setControlsOpen(true)} />{modestyShield && !isMediaScreeningConfigured && <div className="settings-service-note" role="status"><Icon name="info" size={16} /><span><strong>Modesty Shield: AI detection unavailable</strong><small>No image-detection API or video scene-processing backend is integrated. Your preferences are saved, but unscreened feed media cannot be automatically blurred.</small></span></div>}{visibleFeedPosts.map(post => <Post key={post.id} data={post} followed={followedPeople} onToggleFollow={toggleFollow} onBlockProfile={hidePerson} eagerMedia={post.id === aboveFoldMediaId} />)}{!visibleFeedPosts.length && <EmptyState icon="sliders" {...emptyState} />}{!!visibleFeedPosts.length && <section className="caught-up"><span><AssetImage src="/assets/f3625.png" alt="" /></span><h2>You’re all caught up.</h2><p>Explore something new or adjust your feed preferences.</p><div><button onClick={() => setActive('Explore')}>Explore topics</button><button onClick={() => setControlsOpen(true)}>Adjust feed</button></div></section>}</main><RightSidebar onOpenTrending={openTrendingTopics} onOpenPeople={openPeopleTab} followed={followedPeople} onToggleFollow={toggleFollow} connections={connections} followers={followers} requests={peopleRequests} pendingConnections={pendingConnections} hiddenPeople={hiddenPeople} onConnect={connectToPerson} onHide={hidePerson} onRespondRequest={respondToRequest} /></>
+  }
+  const fullWidthPage = active !== 'Home'
+  return <ModestyShieldProvider enabled={modestyShield} preferences={normalizeModestyShieldPreferences(settingsPreferences)}><div className={active === 'Messages' ? 'app messages-active' : 'app'}>
+    <MobileStatusBar />
+    <Header active={active} onSelect={navigate} onSignOut={() => setConfirmSignOut(true)} onCreate={() => setCreateOpen(true)} onFeedControls={() => setControlsOpen(true)} profile={selectedProfile} profiles={profiles} onSwitchProfile={switchProfile} />
+    <div className={fullWidthPage ? 'page-grid page-grid-full' : 'page-grid home-layout'}>{renderPage()}</div>
+    {active !== 'Edit Profile' && <button className="floating-create" onClick={() => setCreateOpen(true)}><Icon name="plus" size={18} tone="inherit" />Create</button>}
+    <MobileNav active={active} onSelect={navigate} />
+    {pendingProfileNavigation && <DiscardChangesDialog onKeep={() => setPendingProfileNavigation(null)} onDiscard={() => { setProfileEditDirty(false); setActive(pendingProfileNavigation); setPendingProfileNavigation(null) }} />}
+    {controlsOpen && <FeedControls modestyShield={modestyShield} onModestyShieldChange={setModestyShield} mode={feedMode} onModeChange={setFeedMode} topicPreferences={feedTopicPreferences} onTopicPreferencesChange={setFeedTopicPreferences} onClose={() => setControlsOpen(false)} onMoreControls={() => { setControlsOpen(false); setActive('Feed Preferences') }} onResetAll={() => {
+      setModestyShield(true)
+      setSettingsPreferences(current => ({ ...current, ...defaultModestyShieldPreferences }))
+      setFeedMode('Balanced')
+      setFeedSorting('Recommended')
+      setFeedTopicPreferences(defaultFeedTopicPreferences())
+      setAdvancedFeedPreferences(defaultAdvancedFeedPreferences())
+      setHiddenPeople([])

@@ -1,0 +1,250 @@
+/*
+ * Frontend interaction layer. Resting colors, typography, geometry, selected
+ * indicators, and event handling remain owned by the existing components.
+ * The body scope includes portaled menus/dialogs, but excludes Payload Admin.
+ */
+:root {
+  --nm-button-duration: 200ms;
+  --nm-button-easing: ease-out;
+  --nm-button-focus-color: var(--teal-bright);
+  --nm-button-focus-width: var(--stroke-default);
+  --nm-button-focus-offset: var(--space-1);
+  --nm-button-disabled-opacity: .5;
+}
+
+:where(body:has(> #root)) button {
+  --nm-button-hover-background: var(--interactive-hover-bg);
+  --nm-button-hover-foreground: var(--interactive-hover-text);
+  --nm-button-hover-border: var(--accent-border);
+  --nm-button-active-background: var(--interactive-active-bg);
+  --nm-button-active-foreground: var(--nm-button-hover-foreground);
+  --nm-button-active-border: var(--nm-button-hover-border);
+  transition-property: background-color, border-color, color, outline-color, opacity;
+  transition-duration: var(--nm-button-duration);
+  transition-timing-function: var(--nm-button-easing);
+}
+
+/* Existing filled actions keep their on-accent foreground in both themes. */
+:where(body:has(> #root)) button:is(
+  .bg-nm-primary,
+  .auth-button.primary,
+  .composer-actions .publish,
+  .create-post-footer .publish,
+  .donate-button,
+  .report-modal-actions .primary,
+  .report-confirmation > .primary,
+  .post-poll footer button,
+  .discussion-composer button,
+  .sidebar-person-actions .confirm-request,
+  .floating-create,
+  .primary-page-action,
+  .discover-preferences footer button:first-child,
+  .people-card-actions > .primary,
+  .community-create-button,
+  .community-filter,
+  .community-card-action .primary,
+  .empty-state button,
+  .square-action,
+  .profile-details-dialog > footer button:last-child,
+  .profile-create-panel > button,
+  .settings-form-grid > footer button:last-child,
+  .settings-list-editor > div > button,
+  .security-card .primary,
+  .security-dialog footer .primary,
+  .creator-management-card > header > button,
+  .creator-management-empty button,
+  .mobile-publish,
+  .signout-dialog button:last-child,
+  .message-composer .send-message,
+  .message-composer .voice-message
+) {
+  --nm-button-fill: var(--navy);
+  --nm-button-hover-background: color-mix(in srgb, var(--nm-button-fill) 88%, var(--on-accent));
+  --nm-button-hover-foreground: var(--on-accent);
+  --nm-button-hover-border: var(--nm-button-hover-background);
+  --nm-button-active-background: var(--nm-button-fill);
+  --nm-button-active-foreground: var(--on-accent);
+  --nm-button-active-border: var(--nm-button-fill);
+}
+
+:where(body:has(> #root)) button:is(.message-composer .send-message, .message-composer .voice-message) {
+  --nm-button-fill: var(--teal);
+}
+
+/* Quiet actions retain a lower-emphasis surface rather than becoming CTAs. */
+:where(body:has(> #root)) button:is(.bg-transparent, .auth-button.ghost) {
+  --nm-button-hover-background: var(--surface-muted);
+  --nm-button-hover-foreground: var(--ink);
+  --nm-button-hover-border: var(--line);
+}
+
+/* The Suggested Communities row owns the outer hover treatment. Keep its
+   nested content button transparent so it does not add a second inner fill. */
+:where(body:has(> #root)) .sidebar-suggestion .suggestion-details {
+  --nm-button-hover-background: transparent;
+}
+
+/* Composite list rows reuse the feed React action's paint.
+   Nested actions keep their own handlers, focus rings and semantic states. */
+:where(body:has(> #root)) .app :is(
+  .sidebar-groups > button, .sidebar-suggestion, .sidebar-person-row,
+  .community-list > div, .topic-metric-chip
+) {
+  transition-property: background-color, border-color, color, outline-color, opacity;
+  transition-duration: var(--nm-button-duration);
+  transition-timing-function: var(--nm-button-easing);
+}
+@media (hover: hover) {
+  :where(body:has(> #root)) .app :is(
+    .sidebar-groups > button, .sidebar-suggestion, .sidebar-person-row,
+    .community-list > div, .topic-metric-chip
+  ):hover:where(:not(:disabled):not([aria-disabled='true'])) {
+    background-color: var(--interactive-hover-bg);
+    border-color: var(--accent-border);
+    color: var(--interactive-hover-text);
+    box-shadow: none;
+  }
+}
+
+/* Navigation/selection controls share one treatment, including quiet Buttons. */
+:where(body:has(> #root)) button:is(
+  [role='tab'], [role='menuitem'], [role='menuitemradio'], [role='radio'], [role='option'],
+  .header-nav > button, .mobile-nav > button, .side-nav button
+) {
+  --nm-button-hover-background: var(--interactive-hover-bg);
+  --nm-button-hover-foreground: var(--interactive-hover-text);
+  --nm-button-hover-border: var(--accent-border);
+  --nm-button-active-background: var(--interactive-active-bg);
+  --nm-button-active-foreground: var(--interactive-hover-text);
+  --nm-button-active-border: var(--accent-border);
+}
+
+/* Destructive actions never acquire the neutral/primary teal treatment. */
+:where(body:has(> #root)) button:is(
+  .bg-nm-danger-bg,
+  .destructive,
+  .profile-signout,
+  .post-menu .muted,
+  .form-alert button,
+  .recording-bar button,
+  .feed-reset-all,
+  .discover-preference-list > button,
+  .account-danger-zone > button,
+  .feed-reset-card > button,
+  .settings-danger-actions button,
+  .account-deletion-row button,
+  .profile-details-dialog.recipient-details-dialog > footer button:last-child
+) {
+  --nm-button-hover-background: var(--danger-bg);
+  --nm-button-hover-foreground: var(--danger);
+  --nm-button-hover-border: var(--danger-border);
+  --nm-button-active-background: color-mix(in srgb, var(--danger-bg) 75%, var(--danger-line));
+  --nm-button-active-foreground: var(--danger);
+  --nm-button-active-border: var(--danger-border);
+}
+
+:where(body:has(> #root)) button:is(
+  .feed-reset-confirm .confirm-reset,
+  .report-block-dialog button:last-child,
+  .settings-confirm-dialog .destructive
+) {
+  --nm-button-fill: var(--danger);
+  --nm-button-hover-background: color-mix(in srgb, var(--nm-button-fill) 88%, var(--on-accent));
+  --nm-button-hover-foreground: var(--on-accent);
+  --nm-button-hover-border: var(--nm-button-hover-background);
+  --nm-button-active-background: var(--nm-button-fill);
+  --nm-button-active-foreground: var(--on-accent);
+  --nm-button-active-border: var(--nm-button-fill);
+}
+
+:where(body:has(> #root)) .report-block-dialog button:last-child {
+  --nm-button-fill: var(--danger-muted);
+}
+
+/* Media controls retain their overlay contrast and existing positioning. */
+:where(body:has(> #root)) button:is(
+  .video-play,
+  .modesty-media-notice,
+  .profile-cover-preview button,
+  .cover-upload button,
+  .bg-\[var\(--safety-overlay\)\],
+  .pro-overview > button,
+  .future-panel button
+) {
+  --nm-button-hover-background: var(--safety-overlay);
+  --nm-button-hover-foreground: var(--on-image);
+  --nm-button-hover-border: var(--on-image-faint);
+  --nm-button-active-background: var(--image-overlay);
+  --nm-button-active-foreground: var(--on-image);
+  --nm-button-active-border: var(--on-image-line);
+}
+
+/* Reactions are semantic colors, not secondary button variants. */
+:where(body:has(> #root)) button.reaction-love {
+  --nm-button-hover-foreground: var(--reaction-love);
+}
+:where(body:has(> #root)) button.reaction-helpful {
+  --nm-button-hover-foreground: var(--reaction-helpful);
+}
+:where(body:has(> #root)) button.reaction-insightful {
+  --nm-button-hover-foreground: var(--reaction-insightful);
+}
+:where(body:has(> #root)) button.reaction-funny {
+  --nm-button-hover-foreground: var(--reaction-funny);
+}
+
+/* One state implementation for legacy CSS, shared Buttons, and portal controls. */
+@media (hover: hover) {
+  :where(body:has(> #root)) button:not(:disabled):not([aria-disabled='true']):hover {
+    background-color: var(--nm-button-hover-background);
+    border-color: var(--nm-button-hover-border);
+    color: var(--nm-button-hover-foreground);
+  }
+}
+
+:where(body:has(> #root)) button:not(:disabled):not([aria-disabled='true']):active {
+  background-color: var(--nm-button-active-background);
+  border-color: var(--nm-button-active-border);
+  color: var(--nm-button-active-foreground);
+}
+
+:where(body:has(> #root)) button:not(:disabled):focus-visible {
+  outline: var(--nm-button-focus-width) solid var(--nm-button-focus-color);
+  outline-offset: var(--nm-button-focus-offset);
+}
+
+:where(body:has(> #root)) button:not(:disabled):not([aria-disabled='true']):is(:hover, :focus-visible, :active) .nm-icon[data-icon-state='auto'] {
+  --nm-icon-ink: var(--nm-button-hover-foreground);
+}
+
+:where(body:has(> #root)) button:is(:disabled, [aria-disabled='true']) {
+  cursor: not-allowed;
+  opacity: var(--nm-button-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(body:has(> #root)) button {
+    transition-duration: 0s;
+  }
+  :where(body:has(> #root)) .app :is(
+    .sidebar-groups > button, .sidebar-suggestion, .sidebar-person-row,
+    .community-list > div, .topic-metric-chip
+  ) { transition-duration: 0s; }
+}
+html[data-reduced-motion='true'] :where(body:has(> #root)) button {
+  transition-duration: 0s;
+}
+html[data-reduced-motion='true'] :where(body:has(> #root)) .app :is(
+  .sidebar-groups > button, .sidebar-suggestion, .sidebar-person-row,
+  .community-list > div, .topic-metric-chip
+) { transition-duration: 0s; }
+
+@media (forced-colors: active) {
+  :where(body:has(> #root)) button:not(:disabled):focus-visible {
+    outline-color: Highlight;
+  }
+  :where(body:has(> #root)) button:is(:disabled, [aria-disabled='true']) {
+    color: GrayText;
+    opacity: 1;
+  }
+}

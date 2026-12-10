@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@import "../../nmellow/design-system/tokens.css";
+@import "../../nmellow/auth.css" layer(components);
+@import "../../nmellow/search.css" layer(components);
+@import "../../nmellow/index.css" layer(components);
+@import "../../nmellow/buttons.css";
+@import "../../nmellow/soft-surfaces.css";
+@import "../../nmellow/topic-chips.css";
+@import "../../nmellow/primary-buttons.css";
+@import "../../nmellow/mini-profile-icon.css";
+@import "../../nmellow/design-system/standards.css";
+@import "../../nmellow/design-system/tabs.css";
+@import "../../nmellow/header.css";
+
+@theme inline {
+  --color-nm-page: var(--page);
+  --color-nm-surface: var(--surface);
+  --color-nm-soft: var(--surface-muted);
+  --color-nm-input: var(--surface-input);
+  --color-nm-ink: var(--ink);
+  --color-nm-body: var(--body);
+  --color-nm-muted: var(--muted);
+  --color-nm-line: var(--line);
+  --color-nm-teal: var(--teal);
+  --color-nm-mint: var(--mint);
+  --color-nm-primary: var(--navy);
+  --color-nm-on-primary: var(--on-accent);
+  --color-nm-danger: var(--danger);
+  --color-nm-danger-bg: var(--danger-bg);
+  --radius-nm-sm: var(--radius-sm);
+  --radius-nm-md: var(--radius-md);
+  --radius-nm-lg: var(--radius-lg);
+  --radius-nm-xl: var(--radius-xl);
+  --font-nm-display: var(--font-display);
+  --font-nm-ui: var(--font-ui);
+  --text-xs: var(--nm-text-xs);
+  --text-xs--line-height: var(--nm-text-xs-line);
+  --text-sm: var(--nm-text-sm);
+  --text-sm--line-height: var(--nm-text-sm-line);
+  --text-base: var(--nm-text-md);
+  --text-base--line-height: var(--nm-text-md-line);
+  --text-lg: var(--nm-text-lg);
+  --text-lg--line-height: var(--nm-text-lg-line);
+  --text-xl: var(--nm-heading-xs);
+  --text-xl--line-height: var(--nm-heading-xs-line);
+  --text-2xl: var(--nm-heading-sm);
+  --text-2xl--line-height: var(--nm-heading-sm-line);
+  --text-3xl: var(--nm-heading-md);
+  --text-3xl--line-height: var(--nm-heading-md-line);
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}
