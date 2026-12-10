@@ -10,12 +10,35 @@ This supplements the [repository audit](cloudflare-audit.md) and [operator runbo
 | `@opennextjs/cloudflare` | `1.20.20` candidate | Next 16 minimum `16.4.5`; Wrangler `^4.148.0`; `rclone.js` `^0.6.6` peer. |
 | `next`, `wrangler` | `16.4.3` and Social Worker `4.172.1` installed | Next `16.4.5` exists and is in both peer ranges. This is not runtime evidence. |
 
-Do not downgrade Payload or bypass peer requirements. Before changing live build ownership, validate a staging-only Next patch and adapter build, keeping all Payload runtime packages aligned. Make repository instructions still protect `buildFigmaConfig`, the generated Admin routes, Figma image loader and `.figma/make` lifecycle; retiring those constraints needs an explicit instruction update for the migration, not edits around the platform wrapper. In particular, moving the CMS is not a blind config replacement:
+Do not downgrade Payload or bypass peer requirements. Keep all Payload runtime packages aligned and the default Make app intact. The local harness overlays only a disposable copy: standard Payload config, native Admin bootstrap/logout, and OpenNext configuration. The managed root config, Admin routes, image loader, dependency lock and `.figma/make` lifecycle are unchanged. Moving the CMS is not a blind config replacement:
 
 - Identify replacement CMS operator authentication and bootstrap before changing `/admin`. Do not migrate Figma SSO tokens, undocumented credentials or active sessions. Keep app sessions and social staff authorization separate.
 - Profile and Page upload handlers currently use native Sharp; verify equivalent decoding/crop behavior in workerd before replacing it. Preserve private upload authorization and `no-store`; an optimizer cache must not serve protected media to a different user.
 - Both detail `generateStaticParams` functions read Payload. Define how an isolated staging build receives authorized snapshot data without production bindings or embedded secrets, then prove list/detail invalidation and affected media invalidation on a fresh request. Keep fixed routes static.
 - Generate and apply Payload schema migrations against a blank disposable **Payload** D1 before importing approved data. Compare ID types and reconcile source IDs, relations, slugs, crop originals and checksums. Follow the existing runbook for approved exports, backups, Social D1 allocator high-water preservation and rollback. Do not use Social D1 as a Payload database.
+
+## Local Workerd gate — not hosted staging
+
+From the repository root, run `cloudflare/frontend-local/prepare.sh` using the project toolchain. Use the **Disposable checkout** path it prints for the following command, never the Make project root:
+
+```sh
+cd "$DISPOSABLE_CHECKOUT"
+env -i HOME="$HOME" PATH="$PATH" CI=1 WRANGLER_SEND_METRICS=false \
+  pnpm exec opennextjs-cloudflare preview -- --local --ip 127.0.0.1 --port 8917
+```
+
+The harness creates a local-only secret and starts from blank emulator storage. It runs the Payload migrations and builds with Webpack; Turbopack compiled Next.js but OpenNext failed to resolve a generated Drizzle Kit external. D1 UUID mode preserves the application's string ID contract. A shorter physical `prof` table prefix fits the adapter identifier limit without changing the `profiles` slug, fields or API. The initial migration is for the blank local database only. Never deploy the emulator manifest or use the disposable secret outside that checkout.
+
+| Check | Observed locally |
+| --- | --- |
+| Build and boot | The Webpack build produced `.open-next/worker.js`, which served requests in Workerd. |
+| CMS Admin | Created the first local Admin in the native UI, then signed in from a fresh browser context. Anonymous access to the Admin upload screen redirected to login; an anonymous multipart upload returned `403`. The app-user session did not confer Admin identity. |
+| R2 access through Payload | Admin uploaded a PNG, retrieved matching bytes with `private, no-store`, and decoded the image in Chromium. An owner-only fixture created through the Payload CLI returned `200` for its owner and `403` anonymously, both before and after the owner fetched it. The ownerless Admin upload is editorial media; the existing access rule intentionally allows public reads of such uploads. |
+| CMS read freshness | A synthetic Page populated its list and detail routes. After an Admin edit to related media metadata, both warmed public routes returned the unique new value in fresh unauthenticated requests without a rebuild. This proves the related-media metadata path locally; binary replacement, rendered-image dimensions on public pages, slug changes and other write paths have not been accepted. |
+| Public route smoke check | `/`, `/pages` and `/communities` returned `200`; `/discover`, `/messages` and `/people` kept their existing `307` redirects; unknown Page and Community slugs returned `404`. |
+| **Blocked: app upload routes** | Authenticated PNG requests to `/api/profile/media` and `/api/pages/media` returned `500` in Workerd. Both handlers depend on native Sharp. A Worker-compatible implementation must preserve validation, decoding, rotation, crop/resize behavior, ownership and caching before these routes can pass. Admin's generic upload passing is not a substitute. |
+
+Wrangler was not authenticated to a Cloudflare account. No hosted staging resources or deployment, data import, GitHub connection, production verification, or cutover took place. Protect the hosted Admin entry point before first-user bootstrap, and verify Admin recovery, private R2 settings and access, CMS freshness, and upload parity on that tier. **Verify production delivery** remains pending. Do not treat the local artifact as eligible for production.
 
 ## Intended Workers Builds settings (not enabled)
 
