@@ -10,7 +10,7 @@ This supplements the [repository audit](cloudflare-audit.md) and [operator runbo
 | `@opennextjs/cloudflare` | `1.20.20` candidate | Next 16 minimum `16.4.5`; Wrangler `^4.148.0`; `rclone.js` `^0.6.6` peer. |
 | `next`, `wrangler` | `16.4.3` and Social Worker `4.172.1` installed | Next `16.4.5` exists and is in both peer ranges. This is not runtime evidence. |
 
-Do not downgrade Payload or bypass peer requirements. Keep all Payload runtime packages aligned and the default Make app intact. The local harness overlays only a disposable copy: standard Payload config, native Admin bootstrap/logout, and OpenNext configuration. The managed root config, Admin routes, image loader, dependency lock and `.figma/make` lifecycle are unchanged. Moving the CMS is not a blind config replacement:
+Do not downgrade Payload or bypass peer requirements. Keep all Payload runtime packages aligned and preserve the application's routes, UI and data model. The repository root now uses standard Payload with D1/R2 and OpenNext; Make deploy scripts explicitly retain their ordinary Next.js `.next` packaging path. Moving the CMS is not a blind config replacement:
 
 - Identify replacement CMS operator authentication and bootstrap before changing `/admin`. Do not migrate Figma SSO tokens, undocumented credentials or active sessions. Keep app sessions and social staff authorization separate.
 - Profile and Page upload handlers currently use native Sharp; verify equivalent decoding/crop behavior in workerd before replacing it. Preserve private upload authorization and `no-store`; an optimizer cache must not serve protected media to a different user.
@@ -42,18 +42,18 @@ Wrangler was not authenticated to a Cloudflare account. No hosted staging resour
 
 ## Cloudflare staging build command (build only)
 
-Do not run `pnpm build` at the repository root for Cloudflare. That is the Make build: it runs `payload build`, loads `buildFigmaConfig()`, and fails outside Make because it cannot resolve the environment ID. Do not add `FIGMA_EID` to Cloudflare or edit the Make build to work around it.
+The repository-root `pnpm build` now runs OpenNext. OpenNext uses `pnpm run build:next` internally, so it cannot recurse and never invokes the former `payload build` or `buildFigmaConfig()` path. Do not add `FIGMA_EID` to Cloudflare.
 
 | Setting | Value |
 | --- | --- |
 | Working directory | Repository root |
-| Build | `sh cloudflare/frontend-local/prepare.sh --artifact` |
+| Build | `pnpm install --frozen-lockfile && pnpm run build` |
 | Deploy | Not enabled. The build does not invoke Wrangler deploy or target any remote resources. |
 | Node / pnpm | `24.15.0` / `10.34.3` |
-| Worker entry / assets, relative to repository root | `cloudflare/frontend-local/.open-next/worker.js` / `cloudflare/frontend-local/.open-next/assets` (`ASSETS`) |
+| Worker entry / assets, relative to repository root | `.open-next/worker.js` / `.open-next/assets` (`ASSETS`) |
 | Optional public build setting | `NM_STAGE_SITE_URL`: the actual staging HTTPS origin, without path or trailing slash. Omit for the loopback preview. |
 
-The command copies the app inputs to a disposable checkout, installs the pinned Cloudflare dependencies, overlays standard Payload with D1 and R2, regenerates the native Admin import map, and runs `pnpm exec opennextjs-cloudflare build`. OpenNext invokes `next build --webpack` in the copy, not the root `payload build`. The isolated config uses one prerender worker to avoid competing Workerd processes opening the same local SQLite state. Only after the Worker entry and asset directory are present does the command export the `.open-next` directory. The database used during prerendering is blank and local; no hosted or existing CMS data is read or imported. The Make image loader still imports `@payloadcms/figma/next-image-loader`, so the build retains that dependency.
+The root config uses the matching Payload D1 adapter in UUID mode and private R2 storage. OpenNext invokes `next build --webpack` through its explicit `buildCommand`. One prerender worker avoids competing Workerd processes opening the same disposable SQLite state. The checked-in initial migration targets blank staging storage only; no hosted or existing CMS data is read or imported. The native Admin import map and custom Payload image loader have no `@payloadcms/figma` imports.
 
 The default Wrangler manifest in this directory is for the emulator only. For an authorized hosted run, use [the staging manifest example](../cloudflare/frontend-local/wrangler.staging.example.jsonc) as the starting point for a separate `wrangler.staging.local.jsonc` with staging-only D1/R2/cache resources, and set the runtime Payload secret in Cloudflare. The example has a sentinel D1 ID, no public routes and no secrets. Changing the Cloudflare dashboard's build command is separate from this repository change; this build does not connect GitHub or deploy an artifact.
 

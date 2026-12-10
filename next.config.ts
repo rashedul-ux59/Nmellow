@@ -1,5 +1,8 @@
 import { withPayload } from '@payloadcms/next/withPayload'
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 import type { NextConfig } from 'next'
+
+initOpenNextCloudflareForDev({ configPath: './wrangler.jsonc', remoteBindings: false })
 
 const makePublicPreviewOrigin = (() => {
   const publicURL = process.env.FIGMA_PUBLIC_URL
@@ -34,8 +37,9 @@ const nextConfig: NextConfig = {
   enablePrerenderSourceMaps: false,
   experimental: {
     agentUpgrade: 'security',
-    // Caps static build workers (~250-380 MB each) to lower `next build` peak memory
-    cpus: 2,
+    // A single prerender worker prevents competing Workerd processes from
+    // opening the disposable D1 SQLite state during Cloudflare builds.
+    cpus: 1,
     // Payload Admin uses Next Server Actions. In the Make preview proxy, the
     // browser origin is the public sandbox host while `x-forwarded-host` points
     // at the local dev server. Allow only that exact platform-provisioned host.

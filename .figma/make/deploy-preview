@@ -2,5 +2,7 @@
 set -euo pipefail
 export NODE_ENV=production
 
-pnpm run build
+# Keep the existing Make preview package contract while the root `build` script
+# produces the isolated Cloudflare Worker.
+pnpm run build:next
 figma make deploy-preview --build-dir .next --adapter nextjs

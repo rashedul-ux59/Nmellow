@@ -2,5 +2,7 @@
 set -euo pipefail
 export NODE_ENV=production
 
-pnpm run build
+# Keep the existing Make production package contract. Cloudflare Workers Builds
+# uses the root `build` script; Make packages the ordinary Next.js output.
+pnpm run build:next
 figma make deploy --build-dir .next --adapter nextjs

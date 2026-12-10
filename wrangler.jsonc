@@ -1,0 +1,36 @@
+{
+  // Disposable staging bindings only. Do not reuse these names or this local
+  // D1 identifier for production.
+  "name": "nmellow-frontend-staging",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-06-29",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [
+    {
+      "binding": "PAYLOAD_DB",
+      "database_name": "nmellow-payload-staging",
+      "database_id": "a74d9dc4-1d6e-4de1-b532-f826fdc866a8"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "PAYLOAD_MEDIA", "bucket_name": "nmellow-payload-media-staging" },
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "nmellow-next-cache-staging" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "nmellow-frontend-staging" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "open-next-cache-v1",
+      "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"]
+    }
+  ]
+}
