@@ -40,17 +40,22 @@ The harness creates a local-only secret and starts from blank emulator storage. 
 
 Wrangler was not authenticated to a Cloudflare account. No hosted staging resources or deployment, data import, GitHub connection, production verification, or cutover took place. Protect the hosted Admin entry point before first-user bootstrap, and verify Admin recovery, private R2 settings and access, CMS freshness, and upload parity on that tier. **Verify production delivery** remains pending. Do not treat the local artifact as eligible for production.
 
-## Intended Workers Builds settings (not enabled)
+## Cloudflare staging build command (build only)
+
+Do not run `pnpm build` at the repository root for Cloudflare. That is the Make build: it runs `payload build`, loads `buildFigmaConfig()`, and fails outside Make because it cannot resolve the environment ID. Do not add `FIGMA_EID` to Cloudflare or edit the Make build to work around it.
 
 | Setting | Value |
 | --- | --- |
 | Working directory | Repository root |
-| Build | `pnpm install --frozen-lockfile && pnpm exec opennextjs-cloudflare build` |
-| Deploy | `pnpm exec wrangler deploy` |
+| Build | `sh cloudflare/frontend-local/prepare.sh --artifact` |
+| Deploy | Not enabled. The build does not invoke Wrangler deploy or target any remote resources. |
 | Node / pnpm | `24.15.0` / `10.34.3` |
-| Worker entry / assets | `.open-next/worker.js` / `.open-next/assets` (`ASSETS`) |
+| Worker entry / assets, relative to repository root | `cloudflare/frontend-local/.open-next/worker.js` / `cloudflare/frontend-local/.open-next/assets` (`ASSETS`) |
+| Optional public build setting | `NM_STAGE_SITE_URL`: the actual staging HTTPS origin, without path or trailing slash. Omit for the loopback preview. |
 
-The future **root** package build must generate the Payload import map, then run `next build`. Do not enable the GitHub deploy integration until the root config is staging-only, explicitly reviewed, and the build has passed without Figma-managed secrets. Use a separately approved production deployment and permissions. No root Workers config or OpenNext dependency was added by this gate.
+The command copies the app inputs to a disposable checkout, installs the pinned Cloudflare dependencies, overlays standard Payload with D1 and R2, regenerates the native Admin import map, and runs `pnpm exec opennextjs-cloudflare build`. OpenNext invokes `next build --webpack` in the copy, not the root `payload build`. The isolated config uses one prerender worker to avoid competing Workerd processes opening the same local SQLite state. Only after the Worker entry and asset directory are present does the command export the `.open-next` directory. The database used during prerendering is blank and local; no hosted or existing CMS data is read or imported. The Make image loader still imports `@payloadcms/figma/next-image-loader`, so the build retains that dependency.
+
+The default Wrangler manifest in this directory is for the emulator only. For an authorized hosted run, use [the staging manifest example](../cloudflare/frontend-local/wrangler.staging.example.jsonc) as the starting point for a separate `wrangler.staging.local.jsonc` with staging-only D1/R2/cache resources, and set the runtime Payload secret in Cloudflare. The example has a sentinel D1 ID, no public routes and no secrets. Changing the Cloudflare dashboard's build command is separate from this repository change; this build does not connect GitHub or deploy an artifact.
 
 ## Bindings and secrets
 
